@@ -1534,6 +1534,9 @@ def _scan_patterns_cached(
     return rows
 
 
+MIN_PATTERN_STARS = 4
+
+
 @st.cache_data(show_spinner=False)
 def scan_seasonality_patterns(
     df: pd.DataFrame,
@@ -1592,6 +1595,10 @@ def scan_seasonality_patterns(
         return pd.DataFrame()
 
     result = pd.DataFrame(all_rows)
+    # Nur Muster mit mindestens 4 Sternen anzeigen
+    result = result[result["⭐ Rating"] >= MIN_PATTERN_STARS]
+    if result.empty:
+        return pd.DataFrame()
     wr_cols = [c for c in result.columns if c.startswith("WR ") and "J %" in c and "20" not in c and "Spät" not in c]
     sort_col = wr_cols[0] if wr_cols else result.columns[0]
     result = result.sort_values(sort_col, ascending=False).reset_index(drop=True)
@@ -3001,8 +3008,8 @@ primäre Validierungsmethode</b>, nicht der <code>min_trades</code>-Schwellenwer
         _top_raw["_stars"]   = pd.to_numeric(_top_raw.get("⭐ Rating", 3), errors="coerce").fillna(3)
         _top_raw["_sharpe"]  = pd.to_numeric(_top_raw.get("Sharpe", 0),    errors="coerce").fillna(0)
 
-        # ≥3 Sterne (WR-Qualität wird bereits durch min_wr Slider sichergestellt)
-        _top_raw = _top_raw[_top_raw["_stars"] >= 3]
+        # ≥4 Sterne (WR-Qualität wird bereits durch min_wr Slider sichergestellt)
+        _top_raw = _top_raw[_top_raw["_stars"] >= MIN_PATTERN_STARS]
 
         # Pro Symbol: Cluster-Dedup — Entries innerhalb von 3 Tagen = gleiche Opportunity
         # Sortiere nach Symbol + Entry-Tag, dann beste Sterne/Sharpe nach vorne
