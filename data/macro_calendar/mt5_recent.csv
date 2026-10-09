@@ -920,3 +920,7 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 321562,826010022,core-retail-sales-yy,GBP,GB,Kern Verbraucherpreise y/y,Medium,percent,2026-10-23 06:00,2026-09-01,,2.2,5.4,,
 278032,124010007,retail-sales-mm,CAD,CA,Einzelhandelsumsatz m/m,Medium,percent,2026-10-23 12:30,2026-08-01,,0.2,-0.7,,
 278044,124010008,core-retail-sales-mm,CAD,CA,Kern Verbraucherpreise m/m,Medium,percent,2026-10-23 12:30,2026-08-01,,0.3,-0.7,,
+268716,840210001,michigan-consumer-sentiment,USD,US,Michigan Konsumklima,Medium,none,2026-10-23 14:00,2026-10-01,,,,,
+268740,840210002,michigan-consumer-expectations,USD,US,Michigan Konsumentenerwartungen,Medium,none,2026-10-23 14:00,2026-10-01,,,,,
+268788,840210004,michigan-inflation-expectations,USD,US,Michigan Inflationserwartungen,Medium,percent,2026-10-23 14:00,2026-10-01,,,,,
+268812,840210005,michigan-5-year-inflation-expectations,USD,US,Michigan 5-jährige Inflationserwartungen,Medium,percent,2026-10-23 14:00,2026-10-01,,,,,
