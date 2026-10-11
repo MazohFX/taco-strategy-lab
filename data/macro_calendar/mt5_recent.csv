@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-293058,840320001,wasde-report,USD,US,WASDE Bericht,Medium,none,2026-08-12 16:00,1970-01-01,,,,,
 301598,840220014,10-year-note-auction,USD,US,10-jährige Schatzanweisung Auktion,High,percent,2026-08-12 17:00,1970-01-01,,,4.58,,
 272952,840150001,federal-budget-balance,USD,US,Staatshaushalt,Medium,currency,2026-08-12 18:00,2026-07-01,432.3,-310.4,-120.3,,positive
 302833,554020010,rbnz-2-year-inflation-expectations,NZD,NZ,RBNZ 2-Jahres Inflationserwartungen,Medium,percent,2026-08-13 03:00,2026-07-01,,,2.53,,
