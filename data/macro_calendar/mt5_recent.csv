@@ -1,14 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-314340,276020003,10-year-bond-auction,EUR,DE,Auktion 10-jähriger Schuldverschreibungen,Medium,percent,2026-08-12 09:51,1970-01-01,3.29,,3.01,,
-277490,840030005,consumer-price-index-mm,USD,US,CPI m/m,High,percent,2026-08-12 12:30,2026-07-01,0.1,0.2,-0.4,,negative
-277502,840030006,consumer-price-index-ex-food-energy-mm,USD,US,Kern-CPI m/m,High,percent,2026-08-12 12:30,2026-07-01,0.2,0.2,0.0,,
-277514,840030007,consumer-price-index-yy,USD,US,CPI y/y,High,percent,2026-08-12 12:30,2026-07-01,3.4,2.7,3.5,,positive
-277526,840030008,consumer-price-index-ex-food-energy-yy,USD,US,Kern CPI y/y,Medium,percent,2026-08-12 12:30,2026-07-01,2.5,2.6,2.6,,negative
-277794,840030034,consumer-price-index-ex-food-energy-nsa-mm,USD,US,Kern-VPI n.s.b. m/m,High,percent,2026-08-12 12:30,2026-07-01,0.1,,0.0,,
-277806,840030035,consumer-price-index,USD,US,CPI,High,none,2026-08-12 12:30,2026-07-01,332.813,332.398,332.568,,positive
-277966,124010001,building-permits-mm,CAD,CA,Baugenehmigungen m/m,Medium,percent,2026-08-12 12:30,2026-06-01,18.5,4.0,-1.7,-3.0,positive
-306448,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-08-12 14:30,2026-08-07,17.423,6.059,2.479,,negative
-306449,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-08-12 14:30,2026-08-07,1.611,0.744,2.356,,negative
 293058,840320001,wasde-report,USD,US,WASDE Bericht,Medium,none,2026-08-12 16:00,1970-01-01,,,,,
 301598,840220014,10-year-note-auction,USD,US,10-jährige Schatzanweisung Auktion,High,percent,2026-08-12 17:00,1970-01-01,,,4.58,,
 272952,840150001,federal-budget-balance,USD,US,Staatshaushalt,Medium,currency,2026-08-12 18:00,2026-07-01,432.3,-310.4,-120.3,,positive
