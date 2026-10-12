@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-301601,840220015,30-year-bond-auction,USD,US,30-jährige Schuldverschreibung Auktion,High,percent,2026-08-13 17:00,1970-01-01,5.216,,5.058,,
 305430,554060001,businessnz-manufacturing-index,NZD,NZ,BusinessNZ Herstellerindex,Medium,none,2026-08-13 22:30,2026-07-01,54.3,56.5,59.7,60.1,negative
 300579,250010001,cpi-mm,EUR,FR,CPI m/m,Medium,percent,2026-08-14 06:45,2026-07-01,0.6,0.6,0.6,,
 300581,250010002,cpi-yy,EUR,FR,CPI y/y,Low,percent,2026-08-14 06:45,2026-07-01,2.1,2.1,2.1,,
@@ -896,3 +895,4 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 312994,276030001,ifo-business-expectations,EUR,DE,Ifo Konjunkturperspektiven,Medium,none,2026-10-26 09:30,2026-10-01,,90.4,90.4,,
 312999,276030002,ifo-current-business-situation,EUR,DE,Ifo aktuelles Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,89.7,89.5,,
 313004,276030003,ifo-business-climate-indicator,EUR,DE,Ifo Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,87.5,89.9,,
+301588,840220010,2-year-note-auction,USD,US,2-jährige Schatzanweisung Auktion,Medium,percent,2026-10-26 17:00,1970-01-01,,,4.787,,
