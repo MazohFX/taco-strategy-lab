@@ -897,3 +897,6 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 287982,840520005,cftc-sp-500-non-commercial-net-positions,USD,US,CFTC Gold nichtkommerzielle Nettopositionen,Medium,position,2026-10-23 19:30,2026-10-20,,,,,
 288264,840520011,cftc-nasdaq-100-non-commercial-net-positions,USD,US,CFTC Nasdaq 100 Nichtkommerzielle Nettopositionen,Medium,position,2026-10-23 19:30,2026-10-20,,,,,
 288311,999520001,cftc-eur-non-commercial-net-positions,EUR,EU,CFTC EUR nichtkommerzielle Nettopositionen,Medium,position,2026-10-23 19:30,2026-10-20,,,,,
+312994,276030001,ifo-business-expectations,EUR,DE,Ifo Konjunkturperspektiven,Medium,none,2026-10-26 09:30,2026-10-01,,90.4,90.4,,
+312999,276030002,ifo-current-business-situation,EUR,DE,Ifo aktuelles Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,89.7,89.5,,
+313004,276030003,ifo-business-climate-indicator,EUR,DE,Ifo Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,87.5,89.9,,
