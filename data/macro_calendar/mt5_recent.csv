@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-310712,999030007,industrial-production-mm,EUR,EU,Industrieproduktion m/m,Medium,percent,2026-08-13 09:00,2026-06-01,0.0,-0.1,-0.2,0.3,positive
 277442,840030001,producer-price-index-mm,USD,US,PPI m/m,High,percent,2026-08-13 12:30,2026-07-01,0.0,0.5,-0.3,-0.1,negative
 277454,840030002,producer-price-index-ex-food-energy-mm,USD,US,Kern PPI m/m,Medium,percent,2026-08-13 12:30,2026-07-01,0.2,0.2,0.2,0.4,
 309702,840140001,initial-jobless-claims,USD,US,Erstanträge auf Arbeitslosenhilfe,High,none,2026-08-13 12:30,2026-08-08,209.0,213.0,199.0,200.0,positive
