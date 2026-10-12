@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-282174,724010002,cpi-yy,EUR,ES,CPI y/y,Medium,percent,2026-08-13 07:00,2026-07-01,,3.5,3.5,,
-282220,724010004,hicp-yy,EUR,ES,HVPI y/y,Medium,percent,2026-08-13 07:00,2026-07-01,,3.8,3.8,,
 310712,999030007,industrial-production-mm,EUR,EU,Industrieproduktion m/m,Medium,percent,2026-08-13 09:00,2026-06-01,0.0,-0.1,-0.2,0.3,positive
 277442,840030001,producer-price-index-mm,USD,US,PPI m/m,High,percent,2026-08-13 12:30,2026-07-01,0.0,0.5,-0.3,-0.1,negative
 277454,840030002,producer-price-index-ex-food-energy-mm,USD,US,Kern PPI m/m,Medium,percent,2026-08-13 12:30,2026-07-01,0.2,0.2,0.2,0.4,
