@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-302833,554020010,rbnz-2-year-inflation-expectations,NZD,NZ,RBNZ 2-Jahres Inflationserwartungen,Medium,percent,2026-08-13 03:00,2026-07-01,,,2.53,,
 315015,826010025,industrial-production-mm,GBP,GB,Industrieproduktion m/m,Medium,percent,2026-08-13 06:00,2026-06-01,-0.2,-1.7,0.0,-0.7,positive
 315021,826010027,manufacturing-production-mm,GBP,GB,Industrieproduktion m/m,Medium,percent,2026-08-13 06:00,2026-06-01,-0.5,-0.2,0.4,-0.2,negative
 315027,826010029,trade-balance,GBP,GB,Handelsbilanz,Medium,currency,2026-08-13 06:00,2026-06-01,-23.007,-28.734,-26.046,-21.083,positive
