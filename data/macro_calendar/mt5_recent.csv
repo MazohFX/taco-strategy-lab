@@ -1,9 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-310714,999030016,gross-domestic-product-qq,EUR,EU,Bruttoinlandsprodukt q/q,Medium,percent,2026-08-14 09:00,2026-04-01,0.4,0.4,0.4,0.0,
-310715,999030017,gross-domestic-product-yy,EUR,EU,Bruttoinlandsprodukt y/y,Medium,percent,2026-08-14 09:00,2026-04-01,1.0,1.0,1.0,0.5,
-310716,999030018,trade-balance,EUR,EU,Handelsbilanz,Medium,currency,2026-08-14 09:00,2026-06-01,1.8,6.9,-5.0,-6.1,negative
-310717,999030019,trade-balance-nsa,EUR,EU,Handelsbilanz n.s.a.,Medium,currency,2026-08-14 09:00,2026-06-01,8.6,3.9,-7.8,-9.0,positive
-310718,999030028,employment-level,EUR,EU,Beschäftigungsniveau,Medium,people,2026-08-14 09:00,2026-04-01,176.577,,176.308,176.382,
 270282,840020010,retail-sales-mm,USD,US,Einzelhandelsumsatz m/m,High,percent,2026-08-14 12:30,2026-07-01,-0.6,0.0,0.2,,negative
 270294,840020011,retail-sales-ex-autos-mm,USD,US,Kern Verbraucherpreise m/m,High,percent,2026-08-14 12:30,2026-07-01,-0.3,0.1,-0.2,,negative
 270306,840020012,retail-control-mm,USD,US,Einzelhandelsumsätze m/m,Medium,percent,2026-08-14 12:30,2026-07-01,-0.4,-0.1,0.5,0.4,negative
@@ -895,3 +890,4 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 300915,392060037,boj-trimmed-mean-core-cpi-yy,JPY,JP,BoJ Getrimmter mittlerer Kern-VPI y/y,Medium,percent,2026-10-27 05:00,2026-09-01,,2.1,2.2,,
 300916,392060038,boj-weighted-median-core-cpi-yy,JPY,JP,BoJ Gewichteter Median des Kern-VPI y/y,Medium,percent,2026-10-27 05:00,2026-09-01,,1.5,1.5,,
 282277,724010010,unemployment-rate,EUR,ES,Arbeitslosenrate,Low,percent,2026-10-27 08:00,2026-07-01,,9.78,9.87,,
+278383,999010019,ecb-households-loans-yy,EUR,EU,EZB Kredite an private Haushalte y/y,Medium,percent,2026-10-27 09:00,2026-09-01,,3.0,3.1,,
