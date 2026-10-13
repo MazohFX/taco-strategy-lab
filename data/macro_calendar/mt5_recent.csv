@@ -895,3 +895,5 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 312999,276030002,ifo-current-business-situation,EUR,DE,Ifo aktuelles Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,89.7,89.5,,
 313004,276030003,ifo-business-climate-indicator,EUR,DE,Ifo Geschäftsklima,Medium,none,2026-10-26 09:30,2026-10-01,,87.5,89.9,,
 301588,840220010,2-year-note-auction,USD,US,2-jährige Schatzanweisung Auktion,Medium,percent,2026-10-26 17:00,1970-01-01,,,4.787,,
+300915,392060037,boj-trimmed-mean-core-cpi-yy,JPY,JP,BoJ Getrimmter mittlerer Kern-VPI y/y,Medium,percent,2026-10-27 05:00,2026-09-01,,2.1,2.2,,
+300916,392060038,boj-weighted-median-core-cpi-yy,JPY,JP,BoJ Gewichteter Median des Kern-VPI y/y,Medium,percent,2026-10-27 05:00,2026-09-01,,1.5,1.5,,
