@@ -884,3 +884,4 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 270260,840020008,new-home-sales,USD,US,Verkäufe von Neubauten,High,none,2026-10-27 14:00,2026-09-01,,0.708,0.684,,
 270272,840020009,new-home-sales-mm,USD,US,Verkäufe von Neubauten m/m,Medium,percent,2026-10-27 14:00,2026-09-01,,-1.4,6.4,,
 279671,840180002,consumer-confidence-index,USD,US,CB Verbrauchervertrauensindex,High,none,2026-10-27 14:00,2026-10-01,,81.5,81.9,,
+301594,840220012,5-year-note-auction,USD,US,5-jährige Schatzanweisung Auktion,Medium,percent,2026-10-27 17:00,1970-01-01,,,5.033,,
