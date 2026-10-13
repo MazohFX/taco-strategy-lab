@@ -1,11 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-268711,840210001,michigan-consumer-sentiment,USD,US,Michigan Konsumklima,Medium,none,2026-08-14 14:00,2026-08-01,51.0,56.4,55.2,,negative
-268735,840210002,michigan-consumer-expectations,USD,US,Michigan Konsumentenerwartungen,Medium,none,2026-08-14 14:00,2026-08-01,50.6,56.5,55.4,,negative
-268783,840210004,michigan-inflation-expectations,USD,US,Michigan Inflationserwartungen,Medium,percent,2026-08-14 14:00,2026-08-01,4.3,3.7,4.2,,positive
-268807,840210005,michigan-5-year-inflation-expectations,USD,US,Michigan 5-jährige Inflationserwartungen,Medium,percent,2026-08-14 14:00,2026-08-01,3.3,3.4,3.3,,negative
-270246,840020007,business-inventories-mm,USD,US,Lagerbestände der Hersteller Einzel- und Großhändler m/m,Medium,percent,2026-08-14 14:00,2026-06-01,0.0,0.4,0.3,0.4,positive
-270505,840020027,retail-inventories-mm,USD,US,Lagerbestände der Einzelhändler m/m,Medium,percent,2026-08-14 14:00,2026-06-01,-0.2,0.0,0.0,,positive
-270529,840020028,retail-inventories-ex-autos-mm,USD,US,Lagerbestände der Einzelhändler exkl. Autos m/m,Medium,percent,2026-08-14 14:00,2026-06-01,-0.4,,-0.2,,
 308976,840100001,baker-hughes-us-oil-rig-count,USD,US,Baker Hughes Ölplattformzählung,Medium,rig,2026-08-14 17:00,2026-08-14,455.0,,454.0,,
 308977,840100002,baker-hughes-us-total-rig-count,USD,US,Baker Hughes US Gesamtzahl der Ölförderanlagen,Medium,rig,2026-08-14 17:00,2026-08-14,593.0,,588.0,,
 287361,36520001,cftc-aud-non-commercial-net-positions,AUD,AU,CFTC AUD nichtkommerzielle Nettopositionen,Medium,position,2026-08-14 19:30,2026-08-11,-39.2,,-33.2,,
@@ -890,3 +883,6 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 270332,840020014,durable-goods-orders-ex-transportation,USD,US,Kern Auftragseingänge langlebiger Güter m/m,Medium,percent,2026-10-27 12:30,2026-09-01,,1.0,0.3,,
 316534,840170001,sp-case-shiller-home-price-index-composite-20-yy,USD,US,S&P/CS Home Preisindex Composite-20 y/y,Medium,percent,2026-10-27 13:00,2026-08-01,,,,,
 316535,840170002,sp-case-shiller-home-price-index-composite-20-nsa-mm,USD,US,S&P/CS Hauspreis-Index Composite-20 n.s.a. m/m,Medium,percent,2026-10-27 13:00,2026-08-01,,,,,
+270260,840020008,new-home-sales,USD,US,Verkäufe von Neubauten,High,none,2026-10-27 14:00,2026-09-01,,0.708,0.684,,
+270272,840020009,new-home-sales-mm,USD,US,Verkäufe von Neubauten m/m,Medium,percent,2026-10-27 14:00,2026-09-01,,-1.4,6.4,,
+279671,840180002,consumer-confidence-index,USD,US,CB Verbrauchervertrauensindex,High,none,2026-10-27 14:00,2026-10-01,,81.5,81.9,,
