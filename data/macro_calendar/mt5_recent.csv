@@ -888,3 +888,5 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 278383,999010019,ecb-households-loans-yy,EUR,EU,EZB Kredite an private Haushalte y/y,Medium,percent,2026-10-27 09:00,2026-09-01,,3.0,3.1,,
 270320,840020013,durable-goods-orders,USD,US,Auftragseingänge für langlebige Güter m/m,High,percent,2026-10-27 12:30,2026-09-01,,0.7,0.0,,
 270332,840020014,durable-goods-orders-ex-transportation,USD,US,Kern Auftragseingänge langlebiger Güter m/m,Medium,percent,2026-10-27 12:30,2026-09-01,,1.0,0.3,,
+316534,840170001,sp-case-shiller-home-price-index-composite-20-yy,USD,US,S&P/CS Home Preisindex Composite-20 y/y,Medium,percent,2026-10-27 13:00,2026-08-01,,,,,
+316535,840170002,sp-case-shiller-home-price-index-composite-20-nsa-mm,USD,US,S&P/CS Hauspreis-Index Composite-20 n.s.a. m/m,Medium,percent,2026-10-27 13:00,2026-08-01,,,,,
