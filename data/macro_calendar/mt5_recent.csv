@@ -898,3 +898,5 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 265248,124040007,boc-rate-statement,CAD,CA,Bericht über den Zinssatz der BoC,Medium,none,2026-10-28 13:45,1970-01-01,,,,,
 316565,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-10-28 14:30,2026-10-23,,,,,
 316566,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-10-28 14:30,2026-10-23,,,,,
+237366,840050002,fomc-meeting-statement,USD,US,FOMC-Kommuniqué,Medium,none,2026-10-28 18:00,1970-01-01,,,,,
+237386,840050014,fed-interest-rate-decision,USD,US,Fed Zinsentscheid,High,percent,2026-10-28 18:00,1970-01-01,,,4.0,,
