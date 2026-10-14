@@ -888,3 +888,4 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 308953,276040001,gfk-consumer-climate,EUR,DE,GfK Konsumentenklima,Medium,none,2026-10-28 07:00,2026-11-01,,-29.0,-30.6,,
 317602,826110001,nationwide-hpi-mm,GBP,GB,Landesweiter HPI m/m,Medium,percent,2026-10-28 07:00,2026-10-01,,0.1,,,
 317603,826110002,nationwide-hpi-yy,GBP,GB,Landesweiter HPI y/y,Medium,percent,2026-10-28 07:00,2026-10-01,,2.1,,,
+314248,826100002,autumn-forecast-statement,GBP,GB,Herbstprognose,High,none,2026-10-28 10:00,1970-01-01,,,,,
