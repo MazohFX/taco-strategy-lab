@@ -1,8 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-288951,392010001,gross-domestic-product-qq,JPY,JP,Bruttoinlandsprodukt q/q,High,percent,2026-08-16 23:50,2026-04-01,0.3,0.1,0.5,,positive
-288959,392010002,gross-domestic-product-price-index-yy,JPY,JP,BIP Preisindex y/y,Medium,percent,2026-08-16 23:50,2026-04-01,2.6,3.2,3.2,,negative
-288967,392010003,gross-domestic-product-yy,JPY,JP,Bruttoinlandsprodukt y/y,Medium,percent,2026-08-16 23:50,2026-04-01,1.1,0.5,1.8,1.9,positive
-288991,392010015,net-exports-contribution-to-gdp-qq,JPY,JP,Nettoexportbeitrag zum BIP q/q,Medium,percent,2026-08-16 23:50,2026-04-01,0.5,0.4,0.3,,positive
 289145,392020006,industrial-production-mm,JPY,JP,Industrieproduktion m/m,Medium,percent,2026-08-17 04:30,2026-06-01,1.9,1.3,1.3,,positive
 293278,392020005,tertiary-industry-activity-index-mm,JPY,JP,Index der Aktivitäten im Dienstleistungssektor m/m,Medium,percent,2026-08-17 04:30,2026-06-01,-0.2,0.6,1.1,,negative
 315320,999010020,ecb-executive-board-member-lane-speech,EUR,EU,ECB Vorstandsmitglied Lane spricht,Medium,none,2026-08-17 09:30,1970-01-01,,,,,
