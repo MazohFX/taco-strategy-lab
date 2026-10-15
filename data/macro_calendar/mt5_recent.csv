@@ -903,3 +903,5 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 237394,840050018,fomc-press-conference,USD,US,FOMC Pressekonferenz,High,none,2026-10-28 18:30,1970-01-01,,,,,
 282271,724010009,retail-sales-yy,EUR,ES,Einzelhandelsumsatz y/y,Low,percent,2026-10-29 08:00,2026-09-01,,0.1,-0.4,,
 281630,380010022,unemployment-rate,EUR,IT,Arbeitslosenrate,Low,percent,2026-10-29 09:00,2026-09-01,,,,,
+283324,999040005,economic-sentiment-indicator,EUR,EU,Indikator der wirtschaftlichen Einschätzung,Medium,none,2026-10-29 10:00,2026-10-01,,96.3,97.9,,
+283360,999040007,consumer-price-expectations,EUR,EU,Verbraucherpreiserwartung,High,none,2026-10-29 10:00,2026-10-01,,41.1,35.2,,
