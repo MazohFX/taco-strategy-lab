@@ -920,3 +920,7 @@ value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,per
 285039,392030006,tokyo-consumer-price-index-ex-fresh-food-yy,JPY,JP,Tokyo Kern VPI y/y,Medium,percent,2026-10-29 23:30,2026-10-01,,,,,
 285740,392030007,unemployment-rate,JPY,JP,Arbeitslosenrate,Low,percent,2026-10-29 23:30,2026-09-01,,,,,
 285755,392050002,jobs-to-applicants-ratio,JPY,JP,Verhältnis von offenen Stellen zu Bewerbern,Low,none,2026-10-29 23:30,2026-09-01,,,,,
+289107,392020002,retail-sales-mm,JPY,JP,Einzelhandelsumsatz m/m,High,percent,2026-10-29 23:50,2026-09-01,,,,,
+289119,392020003,retail-sales-yy,JPY,JP,Einzelhandelsumsatz y/y,Low,percent,2026-10-29 23:50,2026-09-01,,,,,
+289131,392020004,large-retailers-sales-yy,JPY,JP,Umsatz großer Einzelhändler y/y,Medium,percent,2026-10-29 23:50,2026-09-01,,,,,
+289150,392020006,industrial-production-mm,JPY,JP,Industrieproduktion m/m,Medium,percent,2026-10-29 23:50,2026-09-01,,,,,
