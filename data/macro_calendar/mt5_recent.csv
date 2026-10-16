@@ -1,10 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-277982,124010003,cpi-mm,CAD,CA,CPI m/m,Medium,percent,2026-08-17 12:30,2026-07-01,0.5,0.0,-0.4,,positive
-277994,124010004,cpi-yy,CAD,CA,CPI y/y,Low,percent,2026-08-17 12:30,2026-07-01,3.0,2.7,2.8,,positive
-278006,124010005,core-cpi-mm,CAD,CA,Kern-CPI m/m,Medium,percent,2026-08-17 12:30,2026-07-01,0.2,0.0,0.1,,positive
-278018,124010006,core-cpi-yy,CAD,CA,Kern CPI y/y,Medium,percent,2026-08-17 12:30,2026-07-01,2.3,2.1,2.1,,positive
-278164,124010019,foreign-securities-purchases,CAD,CA,Ausländische Wertpapierkäufe,Medium,currency,2026-08-17 12:30,2026-06-01,40.828,,7.897,8.799,
-312898,840230001,ny-empire-state-manufacturing-index,USD,US,NY Empire-State-Index des verarbeitenden Gewerbes,Medium,none,2026-08-17 12:30,2026-08-01,20.6,8.4,15.6,,positive
 276708,840220001,tic-net-long-term-transactions,USD,US,TIC Langfristige Nettotransaktionen,Medium,currency,2026-08-17 20:00,2026-06-01,172.7,90.5,232.7,231.2,positive
 315674,826010047,labour-productivity-qq,GBP,GB,Arbeitsproduktivität q/q,Medium,percent,2026-08-18 08:30,2026-02-01,1.1,,0.9,-0.3,
 315675,826010048,labour-productivity-yy,GBP,GB,Arbeitsproduktivität y/y,Medium,percent,2026-08-18 08:30,2026-02-01,0.5,,0.4,-0.7,
