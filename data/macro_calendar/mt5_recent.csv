@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-289145,392020006,industrial-production-mm,JPY,JP,Industrieproduktion m/m,Medium,percent,2026-08-17 04:30,2026-06-01,1.9,1.3,1.3,,positive
-293278,392020005,tertiary-industry-activity-index-mm,JPY,JP,Index der Aktivitäten im Dienstleistungssektor m/m,Medium,percent,2026-08-17 04:30,2026-06-01,-0.2,0.6,1.1,,negative
 315320,999010020,ecb-executive-board-member-lane-speech,EUR,EU,ECB Vorstandsmitglied Lane spricht,Medium,none,2026-08-17 09:30,1970-01-01,,,,,
 277982,124010003,cpi-mm,CAD,CA,CPI m/m,Medium,percent,2026-08-17 12:30,2026-07-01,0.5,0.0,-0.4,,positive
 277994,124010004,cpi-yy,CAD,CA,CPI y/y,Low,percent,2026-08-17 12:30,2026-07-01,3.0,2.7,2.8,,positive
