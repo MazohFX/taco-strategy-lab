@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-315674,826010047,labour-productivity-qq,GBP,GB,Arbeitsproduktivität q/q,Medium,percent,2026-08-18 08:30,2026-02-01,1.1,,0.9,-0.3,
-315675,826010048,labour-productivity-yy,GBP,GB,Arbeitsproduktivität y/y,Medium,percent,2026-08-18 08:30,2026-02-01,0.5,,0.4,-0.7,
 319002,999050001,zew-indicator-of-economic-sentiment,EUR,EU,ZEW Konjunkturerwartungen,Medium,none,2026-08-18 09:00,2026-08-01,31.4,,23.4,,
 319746,276070001,zew-economic-sentiment-indicator,EUR,DE,ZEW Konjunkturerwartungen,Medium,none,2026-08-18 09:05,2026-08-01,34.2,,26.3,,
 319753,276070002,zew-economic-situation,EUR,DE,ZEW Konjunktursituation,Medium,none,2026-08-18 09:05,2026-08-01,-61.1,,-77.6,,
