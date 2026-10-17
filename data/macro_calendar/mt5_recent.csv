@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-315321,999010020,ecb-executive-board-member-lane-speech,EUR,EU,ECB Vorstandsmitglied Lane spricht,Medium,none,2026-08-18 11:45,1970-01-01,,,,,
 280253,124030001,cmhc-housing-starts,CAD,CA,CMHC Baubeginne,Medium,building,2026-08-18 12:15,2026-07-01,229.074,259.535,238.971,240.773,negative
 270198,840020004,housing-starts,USD,US,Baubeginne,Medium,none,2026-08-18 12:30,2026-07-01,1.239,1.365,1.427,1.415,negative
 270210,840020005,building-permits,USD,US,Baugenehmigungen,Medium,none,2026-08-18 12:30,2026-07-01,1.443,1.352,1.367,1.374,positive
