@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-280467,840050011,industrial-production-mm,USD,US,Fed Industrieproduktion m/m,Medium,percent,2026-08-18 13:15,2026-07-01,0.2,0.1,0.1,0.3,positive
-280515,840050026,industrial-production-yy,USD,US,Fed Industrieproduktion y/y,Medium,percent,2026-08-18 13:15,2026-07-01,1.1,0.7,1.1,,positive
 287307,840120003,pending-home-sales-mm,USD,US,Schwebende Hausverkäufe m/m,Medium,percent,2026-08-18 14:00,2026-07-01,-2.3,-1.1,-5.4,-4.8,negative
 309566,554010022,ppi-input-qq,NZD,NZ,EPI Input q/q,Medium,percent,2026-08-18 22:45,2026-04-01,2.9,1.1,1.4,,positive
 302084,36010031,wage-price-index-qq,AUD,AU,Lohn-Preis-Index q/q,Medium,percent,2026-08-19 01:30,2026-04-01,0.8,0.8,0.8,,
