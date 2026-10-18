@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-307859,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-08-19 14:30,2026-08-14,4.405,6.913,17.423,,positive
-307860,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-08-19 14:30,2026-08-14,-1.314,0.919,1.611,,positive
 301607,840220019,20-year-bond-auction,USD,US,Auktion für 20-Jahres-Anleihen,Medium,percent,2026-08-19 17:00,1970-01-01,5.204,,5.163,,
 237376,840050004,fomc-minutes,USD,US,FOMC Protokoll,Medium,none,2026-08-19 18:00,1970-01-01,,,,,
 284588,392040001,adjusted-trade-balance,JPY,JP,Bereinigte Handelsbilanz,Medium,currency,2026-08-19 23:50,2026-07-01,-686.0,-361.6,-881.9,-927.1,negative
