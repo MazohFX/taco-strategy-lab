@@ -1,8 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-311606,999030011,consumer-price-index-mm,EUR,EU,CPI m/m,Medium,percent,2026-08-19 09:00,2026-07-01,0.2,2.8,2.8,,negative
-311607,999030012,consumer-price-index-ex-food-energy-yy,EUR,EU,Kern CPI y/y,Medium,percent,2026-08-19 09:00,2026-07-01,2.5,2.5,2.5,,
-311608,999030013,consumer-price-index-yy,EUR,EU,CPI y/y,High,percent,2026-08-19 09:00,2026-07-01,2.9,3.2,3.2,,negative
-311616,999030027,core-consumer-price-index,EUR,EU,Kern VPI,Medium,none,2026-08-19 09:00,2026-07-01,102.84,,102.84,,
 280406,276020003,10-year-bond-auction,EUR,DE,Auktion 10-jähriger Schuldverschreibungen,Medium,percent,2026-08-19 09:41,1970-01-01,3.26,,3.29,,
 315705,999010029,ecb-president-lagarde-speech,EUR,EU,EZB Präsident Lagarde spricht,High,none,2026-08-19 10:15,1970-01-01,,,,,
 307859,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-08-19 14:30,2026-08-14,4.405,6.913,17.423,,positive
