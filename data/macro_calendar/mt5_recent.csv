@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-301607,840220019,20-year-bond-auction,USD,US,Auktion für 20-Jahres-Anleihen,Medium,percent,2026-08-19 17:00,1970-01-01,5.204,,5.163,,
 237376,840050004,fomc-minutes,USD,US,FOMC Protokoll,Medium,none,2026-08-19 18:00,1970-01-01,,,,,
 284588,392040001,adjusted-trade-balance,JPY,JP,Bereinigte Handelsbilanz,Medium,currency,2026-08-19 23:50,2026-07-01,-686.0,-361.6,-881.9,-927.1,negative
 284600,392040002,trade-balance,JPY,JP,Handelsbilanz,Medium,currency,2026-08-19 23:50,2026-07-01,-634.5,287.1,-406.9,-409.9,negative
