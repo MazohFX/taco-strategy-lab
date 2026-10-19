@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-319436,276010014,ppi-mm,EUR,DE,PPI m/m,Medium,percent,2026-08-20 06:00,2026-07-01,1.1,,-0.3,,
 278221,124010026,rmpi-mm,CAD,CA,RMPI m/m,Medium,percent,2026-08-20 12:30,2026-07-01,-2.2,-2.4,-6.9,-6.7,positive
 287214,840070001,philadelphia-fed-manufacturing-index,USD,US,Philadelphia Fed Index der Unternehmer,High,none,2026-08-20 12:30,2026-08-01,47.4,13.7,41.4,,positive
 287226,840070002,philadelphia-fed-employment,USD,US,Philadelphia Fed Beschäftigung,Medium,none,2026-08-20 12:30,2026-08-01,27.9,1.2,10.0,,positive
