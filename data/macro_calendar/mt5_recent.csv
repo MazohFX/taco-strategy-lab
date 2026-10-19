@@ -1,10 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-278221,124010026,rmpi-mm,CAD,CA,RMPI m/m,Medium,percent,2026-08-20 12:30,2026-07-01,-2.2,-2.4,-6.9,-6.7,positive
-287214,840070001,philadelphia-fed-manufacturing-index,USD,US,Philadelphia Fed Index der Unternehmer,High,none,2026-08-20 12:30,2026-08-01,47.4,13.7,41.4,,positive
-287226,840070002,philadelphia-fed-employment,USD,US,Philadelphia Fed Beschäftigung,Medium,none,2026-08-20 12:30,2026-08-01,27.9,1.2,10.0,,positive
-309703,840140001,initial-jobless-claims,USD,US,Erstanträge auf Arbeitslosenhilfe,High,none,2026-08-20 12:30,2026-08-15,206.0,206.0,209.0,212.0,
-309707,840140002,continuing-jobless-claims,USD,US,Folgeanträge auf Arbeitslosenhilfe,Medium,none,2026-08-20 12:30,2026-08-08,1.799,1.777,1.777,1.781,negative
-314852,124010030,new-housing-price-index-mm,CAD,CA,Neuer Immobilienpreisindex m/m,Medium,percent,2026-08-20 12:30,2026-07-01,-0.1,-0.2,-0.1,,positive
 284694,840180001,leading-economic-index,USD,US,CB wirtschaftlicher Frühindikator m/m,Medium,percent,2026-08-20 14:00,2026-07-01,0.2,-0.1,-0.2,,positive
 301606,840220018,30-year-tips-auction,USD,US,30-jährige TIPS-Auktion,Medium,percent,2026-08-20 17:00,1970-01-01,2.973,,2.473,,
 309554,554010010,trade-balance-12-months,NZD,NZ,12-monatige Handelsbilanz,Medium,currency,2026-08-20 22:45,2026-07-01,-5.236,-2.979,-3.746,-4.049,negative
