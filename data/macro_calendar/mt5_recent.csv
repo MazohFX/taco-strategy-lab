@@ -1,11 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-237376,840050004,fomc-minutes,USD,US,FOMC Protokoll,Medium,none,2026-08-19 18:00,1970-01-01,,,,,
-284588,392040001,adjusted-trade-balance,JPY,JP,Bereinigte Handelsbilanz,Medium,currency,2026-08-19 23:50,2026-07-01,-686.0,-361.6,-881.9,-927.1,negative
-284600,392040002,trade-balance,JPY,JP,Handelsbilanz,Medium,currency,2026-08-19 23:50,2026-07-01,-634.5,287.1,-406.9,-409.9,negative
-284624,392040004,exports-yy,JPY,JP,Exporte y/y,Medium,percent,2026-08-19 23:50,2026-07-01,23.2,22.3,19.3,,positive
-302072,36010003,employment-change,AUD,AU,Beschäftigungsentwicklung,Medium,job,2026-08-20 01:30,2026-07-01,-15.8,31.6,76.3,80.2,negative
-302073,36010004,full-employment-change,AUD,AU,Beschäftigungsentwicklung Vollzeit,Medium,job,2026-08-20 01:30,2026-07-01,16.3,,29.3,48.9,
-302075,36010006,unemployment-rate,AUD,AU,Arbeitslosenrate,Medium,percent,2026-08-20 01:30,2026-07-01,4.5,4.3,4.4,,negative
 319436,276010014,ppi-mm,EUR,DE,PPI m/m,Medium,percent,2026-08-20 06:00,2026-07-01,1.1,,-0.3,,
 278221,124010026,rmpi-mm,CAD,CA,RMPI m/m,Medium,percent,2026-08-20 12:30,2026-07-01,-2.2,-2.4,-6.9,-6.7,positive
 287214,840070001,philadelphia-fed-manufacturing-index,USD,US,Philadelphia Fed Index der Unternehmer,High,none,2026-08-20 12:30,2026-08-01,47.4,13.7,41.4,,positive
