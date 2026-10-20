@@ -1,7 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-312017,999500001,markit-manufacturing-pmi,EUR,EU,S&P Global PMI der Hersteller,Medium,none,2026-08-21 08:00,2026-08-01,52.8,52.4,51.9,,positive
-312018,999500002,markit-services-pmi,EUR,EU,S&P Global PMI der Dienstleister,Medium,none,2026-08-21 08:00,2026-08-01,51.7,53.7,51.7,,negative
-312019,999500003,markit-composite-pmi,EUR,EU,S&P Global zusammengesetzter Einkaufsmanagerindex (PMI),Medium,none,2026-08-21 08:00,2026-08-01,52.1,52.0,52.0,,positive
 312014,826500001,markit-manufacturing-pmi,GBP,GB,S&P Global/CIPS PMI der Hersteller,Medium,none,2026-08-21 08:30,2026-08-01,51.5,50.9,51.9,,positive
 312015,826500002,markit-services-pmi,GBP,GB,S&P Global/CIPS PMI der Dienstleister,Medium,none,2026-08-21 08:30,2026-08-01,52.8,51.8,52.1,,positive
 312016,826500005,markit-composite-pmi,GBP,GB,S&P Global/CIPS Zusammengesetzter PMI,Medium,none,2026-08-21 08:30,2026-08-01,52.5,,52.2,,
