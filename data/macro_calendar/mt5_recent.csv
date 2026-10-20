@@ -1,7 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-312014,826500001,markit-manufacturing-pmi,GBP,GB,S&P Global/CIPS PMI der Hersteller,Medium,none,2026-08-21 08:30,2026-08-01,51.5,50.9,51.9,,positive
-312015,826500002,markit-services-pmi,GBP,GB,S&P Global/CIPS PMI der Dienstleister,Medium,none,2026-08-21 08:30,2026-08-01,52.8,51.8,52.1,,positive
-312016,826500005,markit-composite-pmi,GBP,GB,S&P Global/CIPS Zusammengesetzter PMI,Medium,none,2026-08-21 08:30,2026-08-01,52.5,,52.2,,
 278030,124010007,retail-sales-mm,CAD,CA,Einzelhandelsumsatz m/m,Medium,percent,2026-08-21 12:30,2026-06-01,0.6,-0.1,1.0,1.1,positive
 278042,124010008,core-retail-sales-mm,CAD,CA,Kern Verbraucherpreise m/m,Medium,percent,2026-08-21 12:30,2026-06-01,0.5,-0.3,1.2,,positive
 309972,840100001,baker-hughes-us-oil-rig-count,USD,US,Baker Hughes Ölplattformzählung,Medium,rig,2026-08-21 17:00,2026-08-21,452.0,,455.0,,
