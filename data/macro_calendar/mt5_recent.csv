@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-278030,124010007,retail-sales-mm,CAD,CA,Einzelhandelsumsatz m/m,Medium,percent,2026-08-21 12:30,2026-06-01,0.6,-0.1,1.0,1.1,positive
-278042,124010008,core-retail-sales-mm,CAD,CA,Kern Verbraucherpreise m/m,Medium,percent,2026-08-21 12:30,2026-06-01,0.5,-0.3,1.2,,positive
 309972,840100001,baker-hughes-us-oil-rig-count,USD,US,Baker Hughes Ölplattformzählung,Medium,rig,2026-08-21 17:00,2026-08-21,452.0,,455.0,,
 309973,840100002,baker-hughes-us-total-rig-count,USD,US,Baker Hughes US Gesamtzahl der Ölförderanlagen,Medium,rig,2026-08-21 17:00,2026-08-21,588.0,,593.0,,
 287362,36520001,cftc-aud-non-commercial-net-positions,AUD,AU,CFTC AUD nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-44.2,,-39.2,,
