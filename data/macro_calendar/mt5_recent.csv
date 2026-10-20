@@ -1,12 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-287362,36520001,cftc-aud-non-commercial-net-positions,AUD,AU,CFTC AUD nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-44.2,,-39.2,,
-287503,392520001,cftc-jpy-non-commercial-net-positions,JPY,JP,CFTC JPY nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-52.9,,-42.1,,
-287738,826520001,cftc-gbp-non-commercial-net-positions,GBP,GB,CFTC GBP nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-54.6,,-56.2,,
-287879,840520003,cftc-gold-non-commercial-net-positions,USD,US,CFTC Gold nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,222.2,,217.9,,
-287926,840520004,cftc-crude-oil-non-commercial-net-positions,USD,US,CFTC Rohöl nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,122.1,,99.2,,
-287973,840520005,cftc-sp-500-non-commercial-net-positions,USD,US,CFTC Gold nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-10.6,,11.3,,
-288255,840520011,cftc-nasdaq-100-non-commercial-net-positions,USD,US,CFTC Nasdaq 100 Nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-10.4,,-39.3,,
-288302,999520001,cftc-eur-non-commercial-net-positions,EUR,EU,CFTC EUR nichtkommerzielle Nettopositionen,Medium,position,2026-08-21 19:30,2026-08-18,-59.1,,-60.0,,
 309563,554010019,retail-sales-qq,NZD,NZ,Einzelhandelsumsätze q/q,Medium,percent,2026-08-23 22:45,2026-04-01,-0.5,0.3,0.9,1.0,negative
 309564,554010020,core-retail-sales-qq,NZD,NZ,Kern-Einzelhandelsumsätze q/q,Medium,percent,2026-08-23 22:45,2026-04-01,0.7,0.3,1.0,1.1,positive
 309565,554010021,retail-sales-yy,NZD,NZ,Einzelhandelsumsatz y/y,Medium,percent,2026-08-23 22:45,2026-04-01,3.3,4.5,4.5,,negative
