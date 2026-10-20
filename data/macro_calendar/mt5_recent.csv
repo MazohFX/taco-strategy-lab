@@ -1,9 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-309554,554010010,trade-balance-12-months,NZD,NZ,12-monatige Handelsbilanz,Medium,currency,2026-08-20 22:45,2026-07-01,-5.236,-2.979,-3.746,-4.049,negative
-284977,392030001,national-consumer-price-index-yy,JPY,JP,VPI y/y,Low,percent,2026-08-20 23:30,2026-07-01,1.9,1.7,1.6,1.6,positive
-284989,392030002,national-consumer-price-index-ex-food-energy-yy,JPY,JP,VPI ex Nahrungsmittel und Energie y/y,Medium,percent,2026-08-20 23:30,2026-07-01,1.9,1.6,1.7,1.7,positive
-285001,392030003,national-consumer-price-index-ex-fresh-food-yy,JPY,JP,Kern VPI y/y,Medium,percent,2026-08-20 23:30,2026-07-01,1.8,2.1,1.6,,negative
-321028,392500002,nikkei-services-pmi,JPY,JP,au Jibun Bank Japan Einkaufsmanagerindex (PMI) Dienstleistungen,Medium,none,2026-08-21 00:30,2026-08-01,52.3,,51.2,51.2,
 312008,250500001,markit-manufacturing-pmi,EUR,FR,S&P Global PMI der Hersteller,Medium,none,2026-08-21 07:15,2026-08-01,51.5,50.1,49.8,,positive
 312009,250500002,markit-services-pmi,EUR,FR,S&P Global PMI der Dienstleister,Medium,none,2026-08-21 07:15,2026-08-01,48.4,49.6,49.6,,negative
 312011,276500001,markit-manufacturing-pmi,EUR,DE,S&P Global PMI der Hersteller,Medium,none,2026-08-21 07:30,2026-08-01,54.1,53.6,52.2,,positive
