@@ -1,7 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-309563,554010019,retail-sales-qq,NZD,NZ,Einzelhandelsumsätze q/q,Medium,percent,2026-08-23 22:45,2026-04-01,-0.5,0.3,0.9,1.0,negative
-309564,554010020,core-retail-sales-qq,NZD,NZ,Kern-Einzelhandelsumsätze q/q,Medium,percent,2026-08-23 22:45,2026-04-01,0.7,0.3,1.0,1.1,positive
-309565,554010021,retail-sales-yy,NZD,NZ,Einzelhandelsumsatz y/y,Medium,percent,2026-08-23 22:45,2026-04-01,3.3,4.5,4.5,,negative
 291144,392060037,boj-trimmed-mean-core-cpi-yy,JPY,JP,BoJ Getrimmter mittlerer Kern-VPI y/y,Medium,percent,2026-08-25 05:00,2026-07-01,2.0,3.1,1.8,1.8,negative
 291145,392060038,boj-weighted-median-core-cpi-yy,JPY,JP,BoJ Gewichteter Median des Kern-VPI y/y,Medium,percent,2026-08-25 05:00,2026-07-01,1.1,1.3,1.1,1.1,negative
 319414,276010008,gdp-qq,EUR,DE,Bruttoinlandsprodukt q/q,High,percent,2026-08-25 06:00,2026-04-01,0.3,,0.2,0.4,
