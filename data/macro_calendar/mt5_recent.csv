@@ -1,16 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-291144,392060037,boj-trimmed-mean-core-cpi-yy,JPY,JP,BoJ Getrimmter mittlerer Kern-VPI y/y,Medium,percent,2026-08-25 05:00,2026-07-01,2.0,3.1,1.8,1.8,negative
-291145,392060038,boj-weighted-median-core-cpi-yy,JPY,JP,BoJ Gewichteter Median des Kern-VPI y/y,Medium,percent,2026-08-25 05:00,2026-07-01,1.1,1.3,1.1,1.1,negative
-319414,276010008,gdp-qq,EUR,DE,Bruttoinlandsprodukt q/q,High,percent,2026-08-25 06:00,2026-04-01,0.3,,0.2,0.4,
-319416,276010009,gdp-yy,EUR,DE,Bruttoinlandsprodukt y/y,Medium,percent,2026-08-25 06:00,2026-04-01,1.0,,0.9,0.8,
-312992,276030001,ifo-business-expectations,EUR,DE,Ifo Konjunkturperspektiven,Medium,none,2026-08-25 08:30,2026-08-01,89.1,83.6,86.7,86.8,positive
-312997,276030002,ifo-current-business-situation,EUR,DE,Ifo aktuelles Geschäftsklima,Medium,none,2026-08-25 08:30,2026-08-01,88.5,86.0,86.5,86.5,positive
-313002,276030003,ifo-business-climate-indicator,EUR,DE,Ifo Geschäftsklima,Medium,none,2026-08-25 08:30,2026-08-01,88.8,84.7,86.6,86.7,positive
-309602,840170001,sp-case-shiller-home-price-index-composite-20-yy,USD,US,S&P/CS Home Preisindex Composite-20 y/y,Medium,percent,2026-08-25 13:00,2026-06-01,2.1,1.7,1.6,,positive
-309603,840170002,sp-case-shiller-home-price-index-composite-20-nsa-mm,USD,US,S&P/CS Hauspreis-Index Composite-20 n.s.a. m/m,Medium,percent,2026-08-25 13:00,2026-06-01,0.43,0.6,0.9,0.89,negative
-270258,840020008,new-home-sales,USD,US,Verkäufe von Neubauten,High,none,2026-08-25 14:00,2026-07-01,0.607,0.64,0.628,0.678,negative
-270270,840020009,new-home-sales-mm,USD,US,Verkäufe von Neubauten m/m,Medium,percent,2026-08-25 14:00,2026-07-01,-10.5,5.6,1.6,7.6,negative
-279669,840180002,consumer-confidence-index,USD,US,CB Verbrauchervertrauensindex,High,none,2026-08-25 14:00,2026-08-01,89.4,91.8,90.8,90.2,negative
 301586,840220010,2-year-note-auction,USD,US,2-jährige Schatzanweisung Auktion,Medium,percent,2026-08-25 17:00,1970-01-01,,,4.315,,
 302089,36010039,construction-work-done-qq,AUD,AU,Bautätigkeiten fertiggestellt q/q,Medium,percent,2026-08-26 01:30,2026-04-01,-2.1,0.2,3.4,4.3,negative
 270318,840020013,durable-goods-orders,USD,US,Auftragseingänge für langlebige Güter m/m,High,percent,2026-08-26 12:30,2026-07-01,1.1,0.8,0.3,0.5,positive
