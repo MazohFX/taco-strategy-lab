@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-302089,36010039,construction-work-done-qq,AUD,AU,Bautätigkeiten fertiggestellt q/q,Medium,percent,2026-08-26 01:30,2026-04-01,-2.1,0.2,3.4,4.3,negative
 270318,840020013,durable-goods-orders,USD,US,Auftragseingänge für langlebige Güter m/m,High,percent,2026-08-26 12:30,2026-07-01,1.1,0.8,0.3,0.5,positive
 270330,840020014,durable-goods-orders-ex-transportation,USD,US,Kern Auftragseingänge langlebiger Güter m/m,Medium,percent,2026-08-26 12:30,2026-07-01,0.4,1.0,0.6,1.1,negative
 282559,840010001,core-pce-price-index-mm,USD,US,Kern PCE Preisindex m/m,High,percent,2026-08-26 12:30,2026-07-01,0.2,0.2,0.1,,
