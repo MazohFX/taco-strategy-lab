@@ -1,7 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-308722,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-08-26 14:30,2026-08-21,0.095,5.39,4.405,,positive
-308723,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-08-26 14:30,2026-08-21,1.176,-1.447,-1.314,,negative
-316001,276050006,bbk-vice-president-balz-speech,EUR,DE,Vorstandsmitglied Balz der BBk spricht,Medium,none,2026-08-26 14:30,1970-01-01,,,,,
 301592,840220012,5-year-note-auction,USD,US,5-jährige Schatzanweisung Auktion,Medium,percent,2026-08-26 17:00,1970-01-01,,,4.408,,
 291472,250040001,jobseekers-total,EUR,FR,Arbeitssuchende Insgesamt,Medium,job,2026-08-26 22:00,2026-07-27,3143.0,3177.0,3121.5,,positive
 265854,36030001,rba-bulletin,AUD,AU,RBA Bulletin,Medium,none,2026-08-27 01:30,1970-01-01,,,,,
