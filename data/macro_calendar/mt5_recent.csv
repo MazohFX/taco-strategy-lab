@@ -1,14 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-270318,840020013,durable-goods-orders,USD,US,Auftragseingänge für langlebige Güter m/m,High,percent,2026-08-26 12:30,2026-07-01,1.1,0.8,0.3,0.5,positive
-270330,840020014,durable-goods-orders-ex-transportation,USD,US,Kern Auftragseingänge langlebiger Güter m/m,Medium,percent,2026-08-26 12:30,2026-07-01,0.4,1.0,0.6,1.1,negative
-282559,840010001,core-pce-price-index-mm,USD,US,Kern PCE Preisindex m/m,High,percent,2026-08-26 12:30,2026-07-01,0.2,0.2,0.1,,
-282571,840010002,core-pce-price-index-yy,USD,US,Kern PCE Preisindex y/y,High,percent,2026-08-26 12:30,2026-07-01,3.3,3.3,3.3,,
-282583,840010003,pce-price-index-mm,USD,US,PCE Preisindex m/m,Medium,percent,2026-08-26 12:30,2026-07-01,0.2,0.0,-0.1,,positive
-282595,840010004,pce-price-index-yy,USD,US,PCE Preisindex y/y,Medium,percent,2026-08-26 12:30,2026-07-01,3.7,3.0,3.7,,positive
-282607,840010005,personal-spending-mm,USD,US,Privater Konsum m/m,Medium,percent,2026-08-26 12:30,2026-07-01,0.2,0.5,0.3,,negative
-287131,840010007,gross-domestic-product-qq,USD,US,Bruttoinlandsprodukt q/q,High,percent,2026-08-26 12:30,2026-04-01,1.5,1.5,1.5,,
-287183,840010016,real-pce-qq,USD,US,Reale PCE q/q,Medium,percent,2026-08-26 12:30,2026-04-01,3.4,3.2,3.2,,positive
-287202,840010018,gdp-sales-qq,USD,US,BIP Umsatz q/q,High,percent,2026-08-26 12:30,2026-04-01,2.2,2.2,2.2,,
 308722,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-08-26 14:30,2026-08-21,0.095,5.39,4.405,,positive
 308723,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-08-26 14:30,2026-08-21,1.176,-1.447,-1.314,,negative
 316001,276050006,bbk-vice-president-balz-speech,EUR,DE,Vorstandsmitglied Balz der BBk spricht,Medium,none,2026-08-26 14:30,1970-01-01,,,,,
