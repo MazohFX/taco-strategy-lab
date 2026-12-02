@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Prüfprotokoll eines Quant-Desks – nüchtern, Zahlen zuerst, Urteil oben.
+   IDEA: ein Trading-Terminal mit Replay-Band: Regeln als Schalter, Trades Kerze für Kerze abspielbar.
+   PICTURE: das Replay (Kontext-Chart + Trade-Chart mit Entry/SL/TP) direkt unter dem Urteil.
+   COLOUR and TYPE: Weiß/Tinte, Signalgrün für Gewinn, Karminrot für Verlust; Space Grotesk + Inter.
+   LAYOUT: Urteil-Band, Schalter, Replay, Kennzahlen, Equity IS/OOS/Holdout, Top 5, WFA, Monte Carlo, Stresstest. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8efe9);--mute:light-dark(#5b6168,#97a39b);
+--line:light-dark(#e3e6e8,#1d2c24);--panel:light-dark(#f6f8f7,#0c1b14);--chart:light-dark(#ffffff,#091510);
+--up:#00a862;--dn:#d23b46;--mist:light-dark(#eafaf2,#0f2a1d);--warn:#d99a00;
+--is:light-dark(rgba(0,0,0,.035),rgba(255,255,255,.03));--oos:light-dark(rgba(0,168,98,.09),rgba(0,168,98,.12));--ho:light-dark(rgba(210,59,70,.07),rgba(210,59,70,.12))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(26px,3.4vw,40px)}h2{font-size:22px;margin-bottom:12px}h3{font-size:16px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,14px)}.wrap{max-width:1320px;margin:0 auto}
+.top{background:var(--mist)}
+.meta{color:var(--mute);font-size:13.5px;margin-top:8px}.meta b{color:var(--ink);font-weight:500}
+.hyp{margin:12px 0 0;max-width:80ch}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-weight:600;font-size:14px;color:#fff}
+.pill.gruen{background:var(--up)}.pill.gelb{background:var(--warn)}.pill.rot{background:var(--dn)}
+.reasons{margin:8px 0 0;padding-left:18px;color:var(--mute);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:18px}
+.kpi{background:var(--bg);padding:12px 14px}.kpi small{display:block;color:var(--mute);font-size:12.5px}.kpi strong{font:600 clamp(20px,2.2vw,26px) "Space Grotesk",sans-serif}
+.pos{color:var(--up)}.neg{color:var(--dn)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:12px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 18px}
+.grp small{display:block;color:var(--mute);font-size:12px;margin-bottom:4px}
+.grp div{display:flex;flex-wrap:wrap;gap:4px}
+button,select{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;min-height:36px;padding:4px 10px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--up);outline-offset:1px}
+button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.big{min-height:44px;padding:6px 16px;font-weight:600}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.sel{margin-top:12px;font-size:14px;color:var(--mute)}.sel b{color:var(--ink)}
+.fig{position:relative;min-height:320px;background:var(--chart);border:1px solid var(--line);border-radius:8px}
+.fig>canvas,.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.figt{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin:0 2px 6px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+input[type=range]{accent-color:var(--up);width:140px;height:36px}
+.info{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px 14px;margin-top:10px;font-size:13.5px}
+.info span{color:var(--mute);display:block;font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:500;color:var(--mute);font-size:13px}td:first-child,th:first-child{text-align:left}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot.gruen{background:var(--up)}.dot.gelb{background:var(--warn)}.dot.rot{background:var(--dn)}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.legend button{font-size:13px;min-height:32px}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:middle;border-radius:2px}
+.note{color:var(--mute);font-size:13px;margin-top:8px}
+.scroll{overflow-x:auto}
+details{margin-top:10px}summary{cursor:pointer;color:var(--mute)}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px 28px}
+.wide{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}@media(max-width:900px){.wide{grid-template-columns:minmax(0,1fr)}}
+.for{font-size:13px;color:var(--mute);margin-top:18px}.for b{color:var(--ink);font-weight:500}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px}.fig{min-height:260px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band top"><div class="wrap">
+  <div class="row" style="justify-content:space-between;align-items:flex-start;gap:16px">
+    <div style="flex:1 1 520px"><h1 id="title"></h1><p class="hyp" id="hyp"></p><div class="meta" id="meta"></div></div>
+    <div><span id="verdict" class="pill"></span><ul class="reasons" id="reasons"></ul></div>
+  </div>
+  <div class="for" id="kfor"></div><div class="kpis" id="kpis" style="margin-top:6px"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Regelwerk und Parameter</h2>
+  <div class="row" id="quick" style="margin-bottom:12px"></div>
+  <div class="chips box" id="chips"></div>
+  <div class="sel" id="selinfo"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Replay</h2>
+  <div class="row" style="margin-bottom:10px">
+    <select id="fseg" aria-label="Zeitraum"><option value="">Alle Zeiträume</option><option>IS</option><option>OOS</option><option>HO</option></select>
+    <select id="fres" aria-label="Ergebnis"><option value="">Alle Trades</option><option value="w">Nur Gewinner</option><option value="l">Nur Verlierer</option></select>
+    <button id="prevT" aria-label="Vorheriger Trade">◀ Trade</button>
+    <select id="tsel" aria-label="Trade wählen" style="max-width:280px"></select>
+    <button id="nextT" aria-label="Nächster Trade">Trade ▶</button>
+    <span class="note" id="tcount" style="margin:0"></span>
+  </div>
+  <div class="grid2">
+    <div><div class="figt"><span id="ctxT">Kontext</span><span id="ctxR"></span></div><div class="fig"><canvas id="cv1"></canvas></div></div>
+    <div><div class="figt"><span id="trT">Trade</span><span id="trR"></span></div><div class="fig"><canvas id="cv2"></canvas></div></div>
+  </div>
+  <div class="ctrl">
+    <button id="stepB" aria-label="Eine Kerze zurück">◀ Schritt</button>
+    <button id="play" class="big">▶ Abspielen</button>
+    <button id="stepF" aria-label="Eine Kerze vor">Schritt ▶</button>
+    <button id="restart">⟲ Von vorn</button>
+    <label class="row" style="gap:6px;color:var(--mute);font-size:13px">Tempo <input type="range" id="speed" min="1" max="30" value="8"></label>
+    <span class="note" style="margin:0">Leertaste = Abspielen, ← → = Schritt</span>
+  </div>
+  <div class="info" id="tinfo"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols3 wide">
+  <div><h2>Kennzahlen je Zeitraum</h2><div class="scroll"><table id="ktab"></table></div>
+  <p class="note">Ampel: Sharpe ≥ 1,0 grün · 0,7–1,0 gelb · darunter rot. p ≤ 0,05 grün · ≤ 0,10 gelb · darüber rot. Alle Werte nach Kosten.</p></div>
+  <div><h2>Multiple Testing</h2><div class="scroll"><table id="mtab"></table></div><p class="note" id="mnote"></p></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0">Equity: In-Sample, Out-of-Sample, Holdout</h2>
+  <button id="hoBtn">Holdout aufdecken</button></div>
+  <div class="legend" id="legend"></div>
+  <div class="fig" style="min-height:380px"><svg id="eq"></svg></div>
+  <p class="note" id="eqnote"></p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Die 5 besten aus dem In-Sample – und dann?</h2>
+  <div class="scroll"><table id="ttab"></table></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols3">
+  <div><h2>Walk-Forward</h2><div class="fig" style="min-height:220px"><svg id="wfa"></svg></div><p class="note" id="wfnote"></p>
+  <details><summary>Folds anzeigen</summary><div class="scroll"><table id="wtab"></table></div></details></div>
+  <div><h2>Monte Carlo</h2><div class="fig" style="min-height:220px"><svg id="mc"></svg></div><div class="scroll"><table id="mctab"></table></div></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Stresstest</h2><div class="scroll"><table id="stab"></table></div>
+  <details><summary>Kosten und Methodik</summary><div id="method" class="note"></div></details>
+</div></section>
+
+<script>
+{
+const D = /*__PAYLOAD__*/null;
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const U = D.meta.unit || 'R';
+const nf = (x, d = 2) => x == null || !isFinite(x) ? '–' : (Math.abs(x) >= 1e8 ? '∞' : x.toLocaleString('de-DE', {minimumFractionDigits: d, maximumFractionDigits: d}));
+const sg = (x, d = 2) => x == null ? '–' : (x > 0 ? '+' : '') + nf(x, d);
+const cls = x => x == null ? '' : x > 0 ? 'pos' : x < 0 ? 'neg' : '';
+const unit = x => x == null ? '–' : U === 'R' ? sg(x) + ' R' : sg(x) + ' %';
+const SEG = {IS: 'In-Sample', OOS: 'Out-of-Sample', HO: 'Holdout'};
+const probe = document.createElement('i'); probe.style.display = 'none'; document.body.appendChild(probe);
+const css = n => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const ampS = s => s == null ? 'rot' : s >= 1 ? 'gruen' : s >= .7 ? 'gelb' : 'rot';
+const ampP = p => p == null ? 'rot' : p <= .05 ? 'gruen' : p <= .10 ? 'gelb' : 'rot';
+const byId = Object.fromEntries(D.setups.map(s => [s.id, s]));
+const PAL = ['#2f7bd8', '#00a862', '#e08a00', '#8a5cd0', '#d23b46'];
+let hoShown = false;
+
+/* ---------- Kopf ---------- */
+$('title').textContent = D.meta.finding || D.meta.title;
+$('hyp').textContent = D.meta.hypothesis || '';
+const sp = D.meta.splits;
+$('meta').innerHTML = [['Markt', D.meta.market], ['Timeframe', D.meta.timeframe], ['Daten', D.meta.data_source],
+  ['IS', sp.IS.join(' – ')], ['OOS', sp.OOS.join(' – ')], ['Holdout', sp.HO.join(' – ')], ['Varianten getestet', D.meta.n_trials]]
+  .map(([k, v]) => `${k} <b>${esc(v)}</b>`).join(' · ');
+$('verdict').className = 'pill ' + D.verdict.level; $('verdict').textContent = D.verdict.label;
+$('reasons').innerHTML = D.verdict.reasons.map(r => `<li>${esc(r)}</li>`).join('');
+
+/* ---------- Auswahl ---------- */
+let cur = byId[D.example_id] || D.setups[0];
+const sel = Object.assign({}, cur.params);
+function findSetup() { return D.setups.find(s => D.params.every(p => String(s.params[p.key]) === String(sel[p.key]))); }
+function renderChips() {
+  $('chips').innerHTML = D.params.map(p => `<div class="grp"><small>${esc(p.label)}</small><div>${p.values.map(v =>
+    `<button data-k="${esc(p.key)}" data-v="${esc(v)}" class="${String(sel[p.key]) === String(v) ? 'on' : ''}">${esc(v)}</button>`).join('')}</div></div>`).join('');
+  const q = [[D.example_id, 'Beispiel-Regelwerk']].concat(D.top_ids.map((id, i) => [id, 'IS-Rang ' + (i + 1)]));
+  $('quick').innerHTML = q.map(([id, l]) => `<button data-q="${esc(id)}" class="${cur && cur.id === id ? 'on' : ''}">${esc(l)}</button>`).join('');
+  const s = findSetup();
+  $('selinfo').innerHTML = s ? `Gewählt: <b>${esc(s.label)}</b> · IS-Rang ${s.rank_is ?? '–'} von ${D.setups.length} · ${s.trades ? 'abspielbar' : 'nur Kennzahlen (nicht unter Top 5)'}`
+    : '<b>Diese Kombination wurde nicht getestet.</b>';
+}
+$('chips').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  sel[b.dataset.k] = isNaN(+b.dataset.v) ? b.dataset.v : (typeof cur.params[b.dataset.k] === 'number' ? +b.dataset.v : b.dataset.v);
+  const s = findSetup(); if (s) { cur = s; } renderAll(); });
+$('quick').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  cur = byId[b.dataset.q]; Object.assign(sel, cur.params); renderAll(); });
+
+/* ---------- Kennzahlen ---------- */
+function renderKpis() {
+  const s = cur.stats, o = s.OOS || {}, i = s.IS || {};
+  const items = [['Trades IS / OOS', `${i.trades ?? 0} / ${o.trades ?? 0}`, ''], ['Ø Trade OOS', unit(o.avg), cls(o.avg)],
+    ['Sharpe OOS', nf(o.sharpe), ampS(o.sharpe) === 'gruen' ? 'pos' : ampS(o.sharpe) === 'rot' ? 'neg' : ''],
+    ['p-Wert OOS', nf(o.p, 3), ampP(o.p) === 'gruen' ? 'pos' : ampP(o.p) === 'rot' ? 'neg' : ''],
+    ['Max-DD OOS', unit(o.maxdd), 'neg'], ['Holdout Summe', hoShown ? unit(s.HO && s.HO.sum) : 'gesperrt', hoShown ? cls(s.HO && s.HO.sum) : '']];
+  $('kfor').innerHTML = `Kennzahlen für <b>${esc(cur.label)}</b>${cur.id === D.example_id ? ' (Beispiel-Regelwerk)' : cur.rank_is ? ' · IS-Rang ' + cur.rank_is : ''}`;
+  $('kpis').innerHTML = items.map(([k, v, c]) => `<div class="kpi"><small>${k}</small><strong class="${c}">${esc(v)}</strong></div>`).join('');
+  const rows = [['Trades', 'trades', x => nf(x, 0)], ['Trefferquote', 'win', (x, r) => x == null ? '–' : `${nf(x * 100, 1)} % <span style="color:var(--mute)">(${nf(r.win_lo * 100, 0)}–${nf(r.win_hi * 100, 0)})</span>`],
+    ['Ø Trade', 'avg', unit], ['Summe', 'sum', unit], ['Profit Factor', 'pf', x => nf(x)], ['Sharpe (ann.)', 'sharpe', x => `<span class="dot ${ampS(x)}"></span>${nf(x)}`],
+    ['Sortino', 'sortino', x => nf(x)], ['Calmar', 'calmar', x => nf(x)], ['SQN', 'sqn', x => nf(x)], ['Max-Drawdown', 'maxdd', unit],
+    ['t-Wert', 't', x => nf(x)], ['p-Wert (t-Test)', 'p', x => `<span class="dot ${ampP(x)}"></span>${nf(x, 3)}`], ['p-Wert (Wilcoxon)', 'p_wilcoxon', x => nf(x, 3)]];
+  const segs = ['IS', 'OOS', 'HO'];
+  $('ktab').innerHTML = `<tr><th>${esc(cur.label)}</th>${segs.map(k => `<th>${SEG[k]}</th>`).join('')}</tr>` +
+    rows.map(([l, k, f]) => `<tr><td>${l}</td>${segs.map(sg => { const r = s[sg] || {};
+      return `<td>${sg === 'HO' && !hoShown ? '<span style="color:var(--mute)">gesperrt</span>' : f(r[k], r)}</td>`; }).join('')}</tr>`).join('');
+  const m = D.mtest;
+  $('mtab').innerHTML = `<tr><th>Prüfung</th><th>Wert</th></tr>
+    <tr><td>Getestete Varianten</td><td>${nf(m.n_trials, 0)}</td></tr>
+    <tr><td>Benjamini-Hochberg signifikant (IS, 5 %)</td><td>${nf(m.bh_sig, 0)} von ${nf(m.bh_total, 0)}</td></tr>
+    <tr><td>Deflated Sharpe IS / OOS</td><td>${nf(m.dsr.IS * 100, 0)} % / ${nf(m.dsr.OOS * 100, 0)} %</td></tr>
+    <tr><td>Deflated Sharpe Holdout</td><td>${hoShown ? nf(m.dsr.HO * 100, 0) + ' %' : 'gesperrt'}</td></tr>
+    <tr><td>PBO (CSCV)</td><td>${nf(m.pbo * 100, 0)} %</td></tr>`;
+  $('mnote').textContent = 'Deflated Sharpe gilt für den IS-Rang 1 und berücksichtigt die Zahl der Versuche; Hürde 95 %. PBO = Wahrscheinlichkeit, dass der IS-Sieger nur zufällig vorne liegt; unter 20 % ist gut.';
+}
+
+/* ---------- Replay ---------- */
+const cv1 = $('cv1'), cv2 = $('cv2');
+let list = [], ti = 0, cursor = 0, timer = null;
+function filtered() {
+  const fs = $('fseg').value, fr = $('fres').value;
+  return (cur.trades || []).filter(t => (!fs || t.seg === fs) && (hoShown || t.seg !== 'HO') && (!fr || (fr === 'w' ? t.r > 0 : t.r <= 0)));
+}
+function renderTradeList() {
+  list = filtered(); ti = Math.min(ti, Math.max(0, list.length - 1));
+  $('tsel').innerHTML = list.map((t, i) => `<option value="${i}">${esc(t.et.slice(0, 16))} · ${t.dir > 0 ? 'Long' : 'Short'} · ${esc(unit(t.r))}</option>`).join('');
+  $('tcount').textContent = cur.trades ? `${list.length} Trades` : 'Für dieses Setup sind keine Einzeltrades gespeichert – wähle Beispiel-Regelwerk oder einen IS-Rang.';
+  $('tsel').value = ti; loadTrade(ti);
+}
+const PRE = D.meta.replay_pre ?? 25, POST = D.meta.replay_post ?? 8, CTX = D.meta.context_bars ?? 160;
+function win(t) { const c = D.chunks[t.c]; const s = Math.max(0, t.ei - PRE), e = Math.min(c.t.length - 1, t.xi + POST); return {c, s, e}; }
+function loadTrade(i) {
+  stop(); ti = i; const t = list[i];
+  if (!t) { drawEmpty(cv1); drawEmpty(cv2); $('tinfo').innerHTML = ''; return; }
+  cursor = Math.max(win(t).s, t.ei - Math.min(PRE, 12)); draw();
+}
+function fitCanvas(cv) { const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  if (cv.width !== Math.round(r.width * dpr) || cv.height !== Math.round(r.height * dpr)) { cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return [g, r.width, r.height]; }
+function drawEmpty(cv) { const [g, W, H] = fitCanvas(cv); g.clearRect(0, 0, W, H); g.fillStyle = css('--mute'); g.font = '13px Inter'; g.fillText('Kein Trade gewählt', 16, 24); }
+function candles(cv, c, s, e, upto, t, opt) {
+  const [g, W, H] = fitCanvas(cv); g.clearRect(0, 0, W, H);
+  const padR = 64, padB = 22, padT = 10, n = e - s + 1, cw = (W - padR - 8) / n;
+  let lo = Infinity, hi = -Infinity;
+  for (let k = s; k <= e; k++) { lo = Math.min(lo, c.l[k]); hi = Math.max(hi, c.h[k]); }
+  if (opt.lines) for (const v of opt.lines) if (v.p != null) { lo = Math.min(lo, v.p); hi = Math.max(hi, v.p); }
+  const pad = (hi - lo) * .06 || 1; lo -= pad; hi += pad;
+  const y = p => padT + (hi - p) / (hi - lo) * (H - padT - padB), x = k => 8 + (k - s + .5) * cw;
+  g.strokeStyle = css('--line'); g.fillStyle = css('--mute'); g.font = '11px Inter'; g.lineWidth = 1;
+  for (let j = 0; j <= 4; j++) { const p = lo + (hi - lo) * j / 4, yy = Math.round(y(p)) + .5;
+    g.beginPath(); g.moveTo(0, yy); g.lineTo(W - padR, yy); g.stroke(); g.fillText(nf(p, p > 100 ? 1 : 4), W - padR + 6, yy + 4); }
+  if (opt.shade) { g.fillStyle = css('--oos'); g.fillRect(x(opt.shade[0]) - cw / 2, padT, (opt.shade[1] - opt.shade[0] + 1) * cw, H - padT - padB); }
+  const lbl = [s, Math.round((s + e) / 2), e]; g.fillStyle = css('--mute');
+  if (W > 420) lbl.forEach((k, j) => { const tx = c.t[k].slice(0, opt.intraday ? 16 : 10); const w = g.measureText(tx).width; g.fillText(tx, Math.min(Math.max(0, x(k) - w / 2), W - padR - w), H - 6); });
+  for (const ov of c.ov || []) { g.strokeStyle = ov.col; g.lineWidth = 1.4; g.beginPath(); let st = false;
+    for (let k = s; k <= Math.min(e, upto); k++) { const v = ov.v[k]; if (v == null) { st = false; continue; } st ? g.lineTo(x(k), y(v)) : g.moveTo(x(k), y(v)); st = true; } g.stroke(); }
+  const bw = Math.max(1, cw * .62);
+  for (let k = s; k <= Math.min(e, upto); k++) { const o = c.o[k], cl = c.cl[k], col = cl >= o ? css('--up') : css('--dn');
+    g.strokeStyle = col; g.fillStyle = col; g.beginPath(); g.moveTo(x(k), y(c.h[k])); g.lineTo(x(k), y(c.l[k])); g.stroke();
+    const top = y(Math.max(o, cl)), bot = y(Math.min(o, cl)); g.fillRect(x(k) - bw / 2, top, bw, Math.max(1, bot - top)); }
+  if (opt.lines && t && upto >= t.ei) for (const v of opt.lines) { if (v.p == null) continue; const yy = Math.round(y(v.p)) + .5, x0 = x(t.ei) - cw / 2, x1 = x(Math.min(upto, t.xi)) + cw / 2;
+    g.strokeStyle = v.col; g.setLineDash(v.dash ? [5, 4] : []); g.lineWidth = 1.5; g.beginPath(); g.moveTo(x0, yy); g.lineTo(Math.max(x1, x0 + 30), yy); g.stroke(); g.setLineDash([]);
+    g.fillStyle = v.col; g.fillRect(W - padR + 1, yy - 8, padR - 2, 16); g.fillStyle = '#fff'; g.fillText(v.n, W - padR + 5, yy + 4); }
+  if (t && upto >= t.ei) { g.fillStyle = t.dir > 0 ? css('--up') : css('--dn'); const xe = x(t.ei), ye = y(t.ep);
+    g.beginPath(); g.moveTo(xe - 6, ye + (t.dir > 0 ? 12 : -12)); g.lineTo(xe + 6, ye + (t.dir > 0 ? 12 : -12)); g.lineTo(xe, ye + (t.dir > 0 ? 3 : -3)); g.fill(); }
+  if (t && upto >= t.xi) { const xx = x(t.xi), yy = y(t.xp); g.strokeStyle = css('--ink'); g.lineWidth = 2; g.beginPath(); g.arc(xx, yy, 5, 0, 7); g.stroke(); }
+}
+function draw() {
+  const t = list[ti]; if (!t) return; const {c, s, e} = win(t);
+  cursor = Math.max(s, Math.min(e, cursor));
+  const cs = Math.max(0, t.ei - CTX);
+  candles(cv1, c, cs, Math.min(c.t.length - 1, Math.max(e, cursor)), cursor, null, {shade: [s, e], intraday: D.meta.intraday});
+  const lines = [{n: 'Entry', p: t.ep, col: '#2f7bd8'}, {n: 'SL', p: t.sl, col: css('--dn'), dash: 1}, {n: 'TP', p: t.tp, col: css('--up'), dash: 1}];
+  candles(cv2, c, s, e, cursor, t, {lines, intraday: D.meta.intraday});
+  $('ctxT').textContent = `Kontext (${CTX} Kerzen vor dem Einstieg)`; $('ctxR').textContent = (D.chunks[t.c].ov || []).map(o => o.n).join(' · ');
+  $('trT').textContent = `${SEG[t.seg]} · ${t.dir > 0 ? 'Long' : 'Short'} · ${t.et.slice(0, 16)}`;
+  const live = cursor < t.ei ? null : cursor >= t.xi ? t.r : null;
+  let prov = '';
+  if (cursor >= t.ei && cursor < t.xi) { const px = c.cl[cursor], move = (px - t.ep) * t.dir; prov = U === 'R' && t.sl != null ? sg(move / Math.abs(t.ep - t.sl)) + ' R (offen)' : sg(move / t.ep * 100) + ' % (offen)'; }
+  $('trR').innerHTML = live != null ? `<b class="${cls(live)}">${esc(unit(live))}</b>` : esc(prov || (cursor < t.ei ? 'vor dem Einstieg' : ''));
+  $('tinfo').innerHTML = [['Kerze', c.t[cursor].slice(0, 16)], ['Einstieg', `${t.et.slice(0, 16)} @ ${nf(t.ep, t.ep > 100 ? 2 : 5)}`], ['Ausstieg', `${t.xt.slice(0, 16)} @ ${nf(t.xp, t.xp > 100 ? 2 : 5)}`],
+    ['Stop / Ziel', `${t.sl == null ? '–' : nf(t.sl, t.sl > 100 ? 2 : 5)} / ${t.tp == null ? '–' : nf(t.tp, t.tp > 100 ? 2 : 5)}`], ['Ergebnis netto', cursor >= t.xi ? unit(t.r) : '…'], ['Haltedauer', (t.xi - t.ei) + ' Kerzen']]
+    .map(([k, v]) => `<div><span>${k}</span>${esc(v)}</div>`).join('');
+}
+function stop() { if (timer) { clearInterval(timer); timer = null; } $('play').textContent = '▶ Abspielen'; }
+function play() { const t = list[ti]; if (!t) return; if (timer) return stop();
+  if (cursor >= win(t).e) cursor = Math.max(win(t).s, t.ei - 12);
+  $('play').textContent = '❚❚ Pause';
+  const tick = () => { const w = win(list[ti]); if (cursor >= w.e) { stop(); return; } cursor++; draw(); };
+  timer = setInterval(tick, Math.round(1000 / +$('speed').value)); }
+$('play').onclick = play;
+$('speed').oninput = () => { if (timer) { stop(); play(); } };
+$('stepF').onclick = () => { stop(); cursor++; draw(); };
+$('stepB').onclick = () => { stop(); cursor--; draw(); };
+$('restart').onclick = () => { stop(); const t = list[ti]; if (t) { cursor = Math.max(win(t).s, t.ei - 12); draw(); } };
+$('prevT').onclick = () => { if (ti > 0) { $('tsel').value = ti - 1; loadTrade(ti - 1); } };
+$('nextT').onclick = () => { if (ti < list.length - 1) { $('tsel').value = ti + 1; loadTrade(ti + 1); } };
+$('tsel').onchange = e => loadTrade(+e.target.value);
+$('fseg').onchange = $('fres').onchange = () => { ti = 0; renderTradeList(); };
+document.addEventListener('keydown', e => { if (/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
+  if (e.code === 'Space') { e.preventDefault(); play(); } else if (e.key === 'ArrowRight') { $('stepF').click(); } else if (e.key === 'ArrowLeft') { $('stepB').click(); } });
+
+/* ---------- Linien-Charts (SVG) ---------- */
+const hidden = new Set();
+function lineChart(svg, series, opt = {}) {
+  const W = svg.clientWidth, H = svg.clientHeight; if (!W || !H) return;
+  const padL = 46, padR = 12, padT = 12, padB = 24; const all = series.filter(s => !s.hide).flatMap(s => s.pts);
+  if (!all.length) { svg.innerHTML = ''; return; }
+  const ts = all.map(p => Date.parse(p[0])), t0 = Math.min(...ts), t1 = opt.tmax ? Date.parse(opt.tmax) : Math.max(...ts);
+  let lo = Math.min(0, ...all.map(p => p[1])), hi = Math.max(0, ...all.map(p => p[1])); const pd = (hi - lo) * .06 || 1; lo -= pd; hi += pd;
+  const x = t => padL + (Date.parse(t) - t0) / ((t1 - t0) || 1) * (W - padL - padR), y = v => padT + (hi - v) / (hi - lo) * (H - padT - padB);
+  let h = '';
+  for (const [k, col] of [['IS', '--is'], ['OOS', '--oos'], ['HO', '--ho']]) { if (!opt.shade) break; if (k === 'HO' && !hoShown) continue;
+    const a = Math.max(t0, Date.parse(sp[k][0])), b = Math.min(t1, Date.parse(sp[k][1]) + 864e5); if (b <= a) continue;
+    const xa = padL + (a - t0) / ((t1 - t0) || 1) * (W - padL - padR), xb = padL + (b - t0) / ((t1 - t0) || 1) * (W - padL - padR);
+    h += `<rect x="${xa}" y="${padT}" width="${xb - xa}" height="${H - padT - padB}" fill="var(${col})"/>`;
+    if (W > 520) h += `<text x="${xa + 6}" y="${padT + 14}" font-size="11" fill="var(--mute)">${SEG[k]}</text>`; }
+  for (let j = 0; j <= 4; j++) { const v = lo + (hi - lo) * j / 4; h += `<line x1="${padL}" x2="${W - padR}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${padL - 6}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="var(--mute)">${nf(v, Math.abs(hi - lo) < 10 ? 1 : 0)}</text>`; }
+  h += `<line x1="${padL}" x2="${W - padR}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)" stroke-width=".8"/>`;
+  const y0 = new Date(t0).getFullYear(), y1 = new Date(t1).getFullYear(), stp = Math.max(1, Math.ceil((y1 - y0) / (W / 70)));
+  for (let yr = y0 + 1; yr <= y1; yr += stp) h += `<text x="${x(yr + '-01-01')}" y="${H - 6}" font-size="11" text-anchor="middle" fill="var(--mute)">${yr}</text>`;
+  for (const s of series) { if (s.hide || !s.pts.length) continue;
+    h += `<polyline fill="none" stroke="${s.col}" stroke-width="${s.w || 1.6}" ${s.dash ? 'stroke-dasharray="5 4"' : ''} points="${s.pts.map(p => x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>`; }
+  svg.innerHTML = h;
+}
+function eqSeries() {
+  const cut = p => hoShown || Date.parse(p[0]) < Date.parse(sp.HO[0]);
+  const out = D.top_ids.map((id, i) => ({key: id, name: `IS-Rang ${i + 1}`, col: PAL[i], pts: byId[id].equity.filter(cut)}));
+  out.push({key: D.example_id, name: 'Beispiel-Regelwerk', col: css('--ink'), w: 2.6, pts: byId[D.example_id].equity.filter(cut)});
+  if (cur.id !== D.example_id && !D.top_ids.includes(cur.id)) out.push({key: cur.id, name: 'Gewählt: ' + cur.label, col: '#c0397a', w: 2.2, pts: cur.equity.filter(cut)});
+  if (D.benchmark) out.push({key: 'bm', name: D.benchmark.name, col: css('--mute'), dash: 1, pts: D.benchmark.equity.filter(cut)});
+  out.forEach(s => s.hide = hidden.has(s.key)); return out;
+}
+function renderEq() {
+  const ss = eqSeries();
+  $('legend').innerHTML = ss.map(s => `<button data-key="${esc(s.key)}" style="opacity:${s.hide ? .45 : 1}"><i style="background:${s.col}"></i>${esc(s.name)}</button>`).join('');
+  lineChart($('eq'), ss, {shade: 1, tmax: hoShown ? null : sp.OOS[1]});
+  $('eqnote').textContent = `Kumuliert in ${U === 'R' ? 'R' : '% (Summe der Trade-Renditen)'} nach Kosten. Die Top 5 wurden nur nach dem In-Sample ausgewählt und laufen danach unverändert weiter. Legende anklicken zum Ein-/Ausblenden.`;
+}
+$('legend').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.key; hidden.has(k) ? hidden.delete(k) : hidden.add(k); renderEq(); });
+$('hoBtn').onclick = () => { hoShown = !hoShown; $('hoBtn').textContent = hoShown ? 'Holdout wieder sperren' : 'Holdout aufdecken'; $('hoBtn').classList.toggle('on', hoShown); renderAll(); };
+
+function renderTop() {
+  const segs = hoShown ? ['IS', 'OOS', 'HO'] : ['IS', 'OOS'];
+  const ids = [...D.top_ids, D.example_id];
+  $('ttab').innerHTML = `<tr><th>Setup</th>${D.params.map(p => `<th>${esc(p.label)}</th>`).join('')}${segs.map(k => `<th>${k} Trades</th><th>${k} Ø</th><th>${k} Sharpe</th><th>${k} p</th>`).join('')}</tr>` +
+    ids.map((id, i) => { const s = byId[id]; return `<tr${id === cur.id ? ' style="background:var(--mist)"' : ''}><td>${i < D.top_ids.length ? 'IS-Rang ' + (i + 1) : '<b>Beispiel-Regelwerk</b>'}</td>${D.params.map(p => `<td>${esc(s.params[p.key])}</td>`).join('')}${segs.map(k => { const r = s.stats[k] || {};
+      return `<td>${nf(r.trades, 0)}</td><td class="${cls(r.avg)}">${esc(unit(r.avg))}</td><td><span class="dot ${ampS(r.sharpe)}"></span>${nf(r.sharpe)}</td><td><span class="dot ${ampP(r.p)}"></span>${nf(r.p, 3)}</td>`; }).join('')}</tr>`; }).join('');
+}
+function renderWfa() {
+  const w = D.wfa; if (!w) return;
+  lineChart($('wfa'), [{name: 'WFA', col: css('--up'), w: 2, pts: w.equity.filter(p => hoShown || Date.parse(p[0]) < Date.parse(sp.HO[0]))}], {shade: 1});
+  $('wfnote').textContent = `Jedes Jahr wird die beste Variante nur aus den Vorjahren gewählt und im Folgejahr blind gehandelt. Profitable Folds: ${nf(w.share_pos * 100, 0)} %.`;
+  $('wtab').innerHTML = `<tr><th>Train</th><th>Test</th><th>gewählt</th><th>Trades</th><th>Summe</th></tr>` + w.folds.filter(f => hoShown || +f.test < +sp.HO[0].slice(0, 4))
+    .map(f => `<tr><td>${esc(f.train)}</td><td>${esc(f.test)}</td><td style="text-align:left">${esc(byId[f.pick] ? byId[f.pick].label : f.pick)}</td><td>${f.oos_n}</td><td class="${cls(f.oos_sum)}">${esc(unit(f.oos_sum))}</td></tr>`).join('');
+}
+function renderMc() {
+  const m = D.mc; if (!m) return; const svg = $('mc'), W = svg.clientWidth, H = svg.clientHeight; if (!W) return;
+  const hb = m.hist_ret, mx = Math.max(...hb.map(b => b[1])), bw = (W - 20) / hb.length; let h = '';
+  hb.forEach((b, i) => { const bh = (b[1] / mx) * (H - 40); h += `<rect x="${10 + i * bw}" y="${H - 22 - bh}" width="${Math.max(1, bw - 1)}" height="${bh}" fill="${b[0] < 0 ? 'var(--dn)' : 'var(--up)'}" opacity=".8"/>`; });
+  h += `<text x="10" y="${H - 6}" font-size="11" fill="var(--mute)">${nf(hb[0][0], 0)} %</text><text x="${W - 10}" y="${H - 6}" font-size="11" text-anchor="end" fill="var(--mute)">${nf(hb[hb.length - 1][0], 0)} %</text><text x="${W / 2}" y="14" font-size="12" text-anchor="middle" fill="var(--mute)">Jahresrendite in ${nf(m.summary.paths, 0)} simulierten Jahren</text>`;
+  svg.innerHTML = h;
+  const S = m.summary, pc = x => nf(x * 100, 1) + ' %';
+  $('mctab').innerHTML = [['Rendite Median', pc(S.median_ret)], ['Rendite schlechteste 5 %', pc(S.p5_ret)], ['Wahrscheinlichkeit Verlustjahr', pc(S.loss_year)], ['Wahrscheinlichkeit ≥ +10 %', pc(S.target10)],
+    ['Max-DD Median', pc(S.median_dd)], ['Max-DD 95-%-Quantil', pc(S.p95_dd)], ['Prop-Linie gerissen (5 % Tag / 10 % trailing)', pc(S.breach)]].map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join('');
+}
+function renderStress() {
+  const segs = hoShown ? ['IS', 'OOS', 'HO'] : ['IS', 'OOS'];
+  $('stab').innerHTML = `<tr><th>Szenario (Ø Trade)</th>${segs.map(k => `<th>${SEG[k]}</th>`).join('')}<th style="text-align:left">Hinweis</th></tr>` +
+    D.stress.map(r => `<tr><td>${esc(r.szenario)}</td>${segs.map(k => `<td class="${cls(r[k])}">${esc(unit(r[k]))}</td>`).join('')}<td style="text-align:left;white-space:normal;color:var(--mute)">${esc(r.note || '')}</td></tr>`).join('');
+  $('method').innerHTML = `<p>${esc(D.meta.costs)}</p>` + (D.meta.notes || []).map(n => `<p>${esc(n)}</p>`).join('');
+}
+function renderAll() { renderChips(); renderKpis(); renderTradeList(); renderEq(); renderTop(); renderWfa(); renderMc(); renderStress(); }
+renderAll();
+const ro = new ResizeObserver(() => { draw(); renderEq(); renderWfa(); renderMc(); });
+[cv1, cv2, $('eq'), $('wfa'), $('mc')].forEach(el => ro.observe(el));
+const redraw = () => { draw(); renderEq(); renderWfa(); renderMc(); };
+const mo = new MutationObserver(redraw); mo.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'class']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redraw);
+}
+</script>
+</body>
+</html>
