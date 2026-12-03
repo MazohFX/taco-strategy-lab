@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-318159,36500002,commonwealth-bank-services-pmi,AUD,AU,S&P Global PMI der Dienstleister,Medium,none,2026-10-04 22:00,2026-09-01,,51.9,53.2,,
-318160,36500003,commonwealth-bank-composite-pmi,AUD,AU,S&P Global zusammengesetzter Einkaufsmanagerindex (PMI),Medium,none,2026-10-04 22:00,2026-09-01,,,52.7,,
 318234,392500002,nikkei-services-pmi,JPY,JP,au Jibun Bank Japan Einkaufsmanagerindex (PMI) Dienstleistungen,Medium,none,2026-10-05 00:30,2026-09-01,,51.6,51.6,,
 318238,724500002,markit-services-pmi,EUR,ES,S&P Global PMI der Dienstleister,Medium,none,2026-10-05 07:15,2026-09-01,,57.1,57.8,,
 318239,724500003,markit-composite-pmi,EUR,ES,S&P Global zusammengesetzter Einkaufsmanagerindex (PMI),Medium,none,2026-10-05 07:15,2026-09-01,,,55.8,,
