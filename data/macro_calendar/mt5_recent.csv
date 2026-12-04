@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-318240,826500002,markit-services-pmi,GBP,GB,S&P Global/CIPS PMI der Dienstleister,Medium,none,2026-10-05 08:30,2026-09-01,,,,,
-318241,826500005,markit-composite-pmi,GBP,GB,S&P Global/CIPS Zusammengesetzter PMI,Medium,none,2026-10-05 08:30,2026-09-01,,,,,
 318242,840500002,markit-services-pmi,USD,US,S&P Global PMI der Dienstleister,High,none,2026-10-05 13:45,2026-09-01,,58.0,56.5,,
 318243,840500003,markit-composite-pmi,USD,US,S&P Global zusammengesetzter Einkaufsmanagerindex (PMI),Medium,none,2026-10-05 13:45,2026-09-01,,56.8,56.0,,
 283028,840040003,ism-non-manufacturing-pmi,USD,US,ISM Dienstleistungen PMI,High,none,2026-10-05 14:00,2026-09-01,,54.7,55.4,,
