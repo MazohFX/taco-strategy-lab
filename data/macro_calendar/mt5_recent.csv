@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-321356,826020033,boe-mpc-member-mann-speech,GBP,GB,BoE MPC Mitglied Mann spricht,Medium,none,2026-10-06 08:30,1970-01-01,,,,,
 318246,999030003,retail-sales-mm,EUR,EU,Einzelhandelsumsatz m/m,Low,percent,2026-10-06 09:00,2026-08-01,,-0.1,-0.6,,
 318247,999030004,retail-sales-yy,EUR,EU,Einzelhandelsumsatz y/y,Low,percent,2026-10-06 09:00,2026-08-01,,1.2,0.6,,
 270164,840020001,trade-balance,USD,US,Handelsbilanz,Medium,currency,2026-10-06 12:30,2026-08-01,,-81.515,-88.576,,
