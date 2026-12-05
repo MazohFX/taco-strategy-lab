@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-318246,999030003,retail-sales-mm,EUR,EU,Einzelhandelsumsatz m/m,Low,percent,2026-10-06 09:00,2026-08-01,,-0.1,-0.6,,
-318247,999030004,retail-sales-yy,EUR,EU,Einzelhandelsumsatz y/y,Low,percent,2026-10-06 09:00,2026-08-01,,1.2,0.6,,
 270164,840020001,trade-balance,USD,US,Handelsbilanz,Medium,currency,2026-10-06 12:30,2026-08-01,,-81.515,-88.576,,
 270452,840020023,exports,USD,US,Exporte,Medium,currency,2026-10-06 12:30,2026-08-01,,,310.723,,
 270464,840020024,imports,USD,US,Importe,Medium,currency,2026-10-06 12:30,2026-08-01,,,399.299,,
