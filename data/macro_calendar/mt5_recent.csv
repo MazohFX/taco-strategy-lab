@@ -1,8 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-270164,840020001,trade-balance,USD,US,Handelsbilanz,Medium,currency,2026-10-06 12:30,2026-08-01,,-81.515,-88.576,,
-270452,840020023,exports,USD,US,Exporte,Medium,currency,2026-10-06 12:30,2026-08-01,,,310.723,,
-270464,840020024,imports,USD,US,Importe,Medium,currency,2026-10-06 12:30,2026-08-01,,,399.299,,
-278154,124010018,trade-balance,CAD,CA,Handelsbilanz,Medium,currency,2026-10-06 12:30,2026-08-01,,-2.971,0.769,,
 315180,124020001,ivey-pmi,CAD,CA,Ivey PMI,Medium,none,2026-10-06 14:00,2026-09-01,,56.2,64.3,,
 315185,124020002,ivey-pmi-nsa,CAD,CA,Ivey PMI n.s.a.,Medium,none,2026-10-06 14:00,2026-09-01,,,62.7,,
 248269,840200012,eia-short-term-energy-outlook,USD,US,EIA Kurzfristiger Energie-Ausblick,Medium,none,2026-10-06 16:00,2026-10-01,,,,,
