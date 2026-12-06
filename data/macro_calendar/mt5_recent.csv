@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-314173,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-10-07 14:30,2026-10-02,,,,,
-314174,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-10-07 14:30,2026-10-02,,,,,
 301600,840220014,10-year-note-auction,USD,US,10-jährige Schatzanweisung Auktion,High,percent,2026-10-07 17:00,1970-01-01,,,4.834,,
 237377,840050004,fomc-minutes,USD,US,FOMC Protokoll,Medium,none,2026-10-07 18:00,1970-01-01,,,,,
 280493,840050013,consumer-credit-mm,USD,US,Fed Verbraucherkredite,Medium,currency,2026-10-07 19:00,2026-08-01,,10.79,18.06,,
