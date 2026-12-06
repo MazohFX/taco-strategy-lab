@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-289309,36020004,ai-group-industry-index,AUD,AU,Ai Group Herstellerindex,Medium,none,2026-10-06 22:00,2026-09-01,,,-3.5,,
-319649,276010010,industrial-production-mm,EUR,DE,Industrieproduktion m/m,Medium,percent,2026-10-07 06:00,2026-08-01,,0.0,-1.1,,
 314173,840200001,eia-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermenge,High,barrel,2026-10-07 14:30,2026-10-02,,,,,
 314174,840200002,eia-cushing-crude-oil-stocks-change,USD,US,EIA Rohöl Änderung der Speichermengen in Cushing Oklahoma,Medium,barrel,2026-10-07 14:30,2026-10-02,,,,,
 301600,840220014,10-year-note-auction,USD,US,10-jährige Schatzanweisung Auktion,High,percent,2026-10-07 17:00,1970-01-01,,,4.834,,
