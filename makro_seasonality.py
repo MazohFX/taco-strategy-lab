@@ -207,25 +207,27 @@ def _refresh_in_background(deps: dict) -> None:
             data = _compute_fresh(deps)
             with _macro_lock:
                 _macro_cache.update(data=data, t=time.time())
-        except Exception:
-            pass
+        except Exception as exc:
+            _macro_cache["error"] = str(exc)
         finally:
             _macro_cache["refreshing"] = False
-    try:
-        from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
-        th = threading.Thread(target=run, daemon=True)
-        add_script_run_ctx(th, get_script_run_ctx())
-    except Exception:
-        th = threading.Thread(target=run, daemon=True)
+    # Bewusst OHNE Script-Kontext: der Thread soll weiterlaufen, auch wenn die Seite neu
+    # gerendert oder verlassen wird (st.cache_data funktioniert auch ohne Kontext).
+    th = threading.Thread(target=run, daemon=True, name="makro-refresh")
     _macro_cache["refreshing"] = True
     th.start()
 
 
-def get_macro_data(deps: dict, force: bool = False) -> tuple[dict, float]:
+def get_macro_data(deps: dict, force: bool = False, wait: bool = True) -> tuple[dict | None, float]:
     """Makro-Daten aus dem geteilten Cache. Ist er aelter als MACRO_TTL, werden die alten Daten
     sofort angezeigt und im Hintergrund erneuert (kein Warten bei jedem Klick)."""
     now = time.time()
     data, t = _macro_cache["data"], _macro_cache["t"]
+    if data is None and not force and not wait:
+        # Kalter Start (nach Neustart/Deploy): Seite sofort zeigen, Makro im Hintergrund laden
+        if not _macro_cache["refreshing"]:
+            _refresh_in_background(deps)
+        return None, 0.0
     if data is None or force:
         with _macro_lock:
             if _macro_cache["data"] is None or force:
@@ -416,30 +418,45 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     _css()
     st.markdown("## 🧭 Makro & Seasonality")
 
-    with st.spinner("Lade Makro-, Risiko- und COT-Daten (nur beim ersten Aufruf, danach aus dem Cache) …"):
-        data, data_t = get_macro_data(deps)
+    data, data_t = get_macro_data(deps, wait=False)
+    loading = data is None
 
-    exported = deps["exported_at"]()
-    cal = data.get("calendar")
+    if loading:
+        st.info("⏳ Makro-Daten werden im Hintergrund geladen (nur nach einem Neustart der Seite, ca. 30–60 s). "
+                "Die Saisonalität siehst du schon jetzt – der Makro-Teil erscheint automatisch.")
+        if _macro_cache.get("error"):
+            st.caption(f"Letzter Ladefehler: {_macro_cache['error']}")
+
+        @st.fragment(run_every=3)
+        def _wait_for_macro():
+            if _macro_cache["data"] is not None:
+                st.rerun(scope="app")
+        _wait_for_macro()
+
+    exported = deps["exported_at"]() if not loading else None
+    cal = data.get("calendar") if not loading else None
     if cal is not None and not cal.empty:
         last_actual = cal[cal["actual"].notna()]["time_utc"].max()
         if pd.notna(last_actual) and (data["now"] - last_actual).days > CONFIG["mt5_stale_days"]:
             st.warning(f"⚠️ MT5-Kalender veraltet: letzter Actual-Wert vom {last_actual:%d.%m.%Y}.")
-    age_min = int((time.time() - data_t) // 60)
-    c_cap, c_btn = st.columns([6, 1])
-    c_cap.caption(f"Fundamentale Richtung (1–4 Wochen) + Saisonalität je Paar · Stand MT5-Export: "
-                  f"{exported or 'unbekannt'} · Makro-Daten vor {age_min} Min. geladen · "
-                  "unvalidierte Heuristik, kein Finanzrat")
-    if c_btn.button("🔄 Neu laden", key="ms_reload", help="Makro-Daten sofort neu abrufen (dauert ein paar Sekunden)"):
+    c_btn = None
+    if not loading:
+        age_min = int((time.time() - data_t) // 60)
+        c_cap, c_btn = st.columns([6, 1])
+        c_cap.caption(f"Fundamentale Richtung (1–4 Wochen) + Saisonalität je Paar · Stand MT5-Export: "
+                      f"{exported or 'unbekannt'} · Makro-Daten vor {age_min} Min. geladen · "
+                      "unvalidierte Heuristik, kein Finanzrat")
+    if c_btn is not None and c_btn.button("🔄 Neu laden", key="ms_reload", help="Makro-Daten sofort neu abrufen (dauert ein paar Sekunden)"):
         with st.spinner("Lade Makro-Daten neu …"):
             data, data_t = get_macro_data(deps, force=True)
 
     # 1) Marktueberblick in einer Zeile
-    _overview_strip(data, PAIRS)
+    if not loading:
+        _overview_strip(data, PAIRS)
 
     # 2) Paar + Zeitraum
     if st.session_state.get("ms_pair") not in PAIRS:
-        watch = (data.get("plan") or {}).get("watchlist") or []
+        watch = ((data or {}).get("plan") or {}).get("watchlist") or []
         st.session_state["ms_pair"] = next((w["pair"] for w in watch if w.get("pair") in PAIRS), "GBPJPY")
     c_pair, c_hor, c_lb = st.columns([1.4, 1.3, 1.3])
     pair = c_pair.selectbox("Paar", PAIRS, key="ms_pair")
@@ -448,8 +465,8 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     lb_label = c_lb.radio("Saison-Historie", list(LOOKBACKS), index=1, horizontal=True, key="ms_lookback")
     days = HORIZONS[horizon_label]
 
-    r = data["results"][pair]
-    code = r.get("code", pair)
+    r = data["results"][pair] if not loading else None
+    code = r.get("code", pair) if r else pair
 
     # Saison berechnen (vor dem Banner, damit die Ampel beides kennt)
     df, source = cached_pair_df(pair, season_deps)
@@ -466,11 +483,12 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
             sb = season_bias(trades["Profit %"])
 
     # 3) Gesamtampel
-    _combined_banner(pair, r["verdict"], sb, horizon_label)
+    if not loading:
+        _combined_banner(pair, r["verdict"], sb, horizon_label)
 
-    # 4) Makro
-    st.markdown('<div class="ms-sec">🌐 Makro</div>', unsafe_allow_html=True)
-    _render_verdict(pair, r, code)
+        # 4) Makro
+        st.markdown('<div class="ms-sec">🌐 Makro</div>', unsafe_allow_html=True)
+        _render_verdict(pair, r, code)
 
     # 5) Saison
     end_txt = (today + timedelta(days=days)).strftime("%d.%m.")
@@ -494,6 +512,9 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
         st.caption(f"Saison-Bias: LONG ab {HIT_LONG:.0f} % Trefferquote und positivem Median, SHORT bis "
                    f"{HIT_SHORT:.0f} % und negativem Median, „stark“ ab 70 / 30 %. p-Wert = Binomialtest gegen "
                    "50 %; ≤ 0,05 gilt als belastbar. Keine Kosten, kein Out-of-Sample – Info, kein Signal.")
+
+    if loading:
+        return
 
     # 6) Alles Weitere eingeklappt
     st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
