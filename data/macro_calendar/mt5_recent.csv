@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-316681,999010002,ecb-monetary-policy-meeting-accounts,EUR,EU,ECB Geldpolitische Sitzung,Medium,none,2026-10-08 11:30,1970-01-01,,,,,
 317675,840140001,initial-jobless-claims,USD,US,Erstanträge auf Arbeitslosenhilfe,High,none,2026-10-08 12:30,2026-10-03,,,,,
 317680,840140002,continuing-jobless-claims,USD,US,Folgeanträge auf Arbeitslosenhilfe,Medium,none,2026-10-08 12:30,2026-09-26,,,,,
 301603,840220015,30-year-bond-auction,USD,US,30-jährige Schuldverschreibung Auktion,High,percent,2026-10-08 17:00,1970-01-01,,,5.308,,
