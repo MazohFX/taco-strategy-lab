@@ -11450,7 +11450,7 @@ def render_extra_fib618_bos() -> None:
     )
 
 
-test_mode = st.sidebar.radio("", ["TACO Edge Discovery", "Cycle Scanner", "TACO Radar", "Seasonality Lab", "Seasonality Muster", "Muster Analyse", "Yen Mo-Mi Strategie", "DAX EMA Strategie", "DAX Freitag Short", "Zig Zag Strategie Test", "Extra: Makro & Sentiment", "Makro + Technik", "Extra: COT Commercials vs. Spekulanten", "Extra: Fib 0.618 + BOS Backtest", "BOS + Fib + Opens Setup", "⏰ Opening Range Strategie", "📓 Trading-Journal"], horizontal=False, label_visibility="collapsed")
+test_mode = st.sidebar.radio("", ["🧭 Makro & Seasonality", "TACO Edge Discovery", "Cycle Scanner", "TACO Radar", "Seasonality Lab", "Seasonality Muster", "Muster Analyse", "Yen Mo-Mi Strategie", "DAX EMA Strategie", "DAX Freitag Short", "Zig Zag Strategie Test", "Extra: Makro & Sentiment", "Makro + Technik", "Extra: COT Commercials vs. Spekulanten", "Extra: Fib 0.618 + BOS Backtest", "BOS + Fib + Opens Setup", "⏰ Opening Range Strategie", "📓 Trading-Journal"], horizontal=False, label_visibility="collapsed")
 
 if test_mode == "⏰ Opening Range Strategie":
     from taco_orb import render_orb_strategy
@@ -11548,6 +11548,19 @@ def _macro_dashboard_deps() -> dict:
         "tz": FF_DISPLAY_TZ,
     }
 
+
+if test_mode == "🧭 Makro & Seasonality":
+    from makro_seasonality import render_makro_seasonality
+    render_makro_seasonality(_macro_dashboard_deps(), {
+        "price_source": st.session_state.get("global_price_source", "Pepperstone"),
+        "load_price_data": load_price_data,
+        "normalize_loader_ohlc": normalize_loader_ohlc,
+        "load_seasonality_data": load_seasonality_data,
+        "filter_years": filter_years_by_lookback_and_cycle,
+        "analyze_window": analyze_seasonal_window,
+        "build_curve": build_seasonal_curve,
+    })
+    st.stop()
 
 if test_mode == "Extra: Makro & Sentiment":
     from macro_dashboard import render_macro_dashboard
