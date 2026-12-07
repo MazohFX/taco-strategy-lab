@@ -11,6 +11,9 @@ Modul die App nicht importieren muss (wie bei macro_dashboard.py).
 """
 from __future__ import annotations
 
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, timedelta
 from math import comb
 
@@ -156,6 +159,104 @@ def load_pair_df(pair: str, sd: dict) -> tuple[pd.DataFrame | None, str]:
     except Exception:
         pass
     return None, "–"
+
+
+# ── Caches (prozessweit, fuer alle Besucher und alle Klicks geteilt) ─────────
+MACRO_TTL = 10 * 60        # Makro-Daten hoechstens 10 Min. alt; danach im Hintergrund erneuern
+SEASON_TTL = 6 * 60 * 60   # Tageskurse aendern sich nur einmal am Tag
+_macro_cache: dict = {"data": None, "t": 0.0, "refreshing": False}
+_macro_lock = threading.Lock()
+_season_cache: dict = {}
+
+
+def _prefetch_network(deps: dict) -> None:
+    """Die langsamen Netz-Abrufe von compute_all (Yahoo + CFTC) parallel statt nacheinander
+    anstossen; sie landen im st.cache_data von macro_dashboard, compute_all liest sie dann sofort."""
+    import macro_dashboard as md
+    jobs = [(md.fetch_daily_close, (sym, period)) for sym, period in
+            (("^VIX", "5y"), ("^GSPC", "1y"), ("^N225", "1y"), ("JPY=X", "1y"))]
+    markets = set()
+    for label in set(md.CURRENCY_COT_LABELS.values()) | {f["cot"] for f in md.FUTURES.values()}:
+        try:
+            m = md.COT_EXACT_MARKETS.get(label) or (deps["cot_market_label"](label) if "cot_market_label" in deps else None)
+        except Exception:
+            m = None
+        if m:
+            markets.add(m)
+    jobs += [(md.fetch_cot_net_pct, (m, md.CONFIG["cot_years"])) for m in markets]
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        for f in [ex.submit(fn, *args) for fn, args in jobs]:
+            try:
+                f.result(timeout=60)
+            except Exception:
+                pass
+
+
+def _compute_fresh(deps: dict) -> dict:
+    from macro_dashboard import compute_all
+    try:
+        _prefetch_network(deps)
+    except Exception:
+        pass
+    return compute_all(deps)
+
+
+def _refresh_in_background(deps: dict) -> None:
+    def run():
+        try:
+            data = _compute_fresh(deps)
+            with _macro_lock:
+                _macro_cache.update(data=data, t=time.time())
+        except Exception:
+            pass
+        finally:
+            _macro_cache["refreshing"] = False
+    try:
+        from streamlit.runtime.scriptrunner import add_script_run_ctx, get_script_run_ctx
+        th = threading.Thread(target=run, daemon=True)
+        add_script_run_ctx(th, get_script_run_ctx())
+    except Exception:
+        th = threading.Thread(target=run, daemon=True)
+    _macro_cache["refreshing"] = True
+    th.start()
+
+
+def get_macro_data(deps: dict, force: bool = False) -> tuple[dict, float]:
+    """Makro-Daten aus dem geteilten Cache. Ist er aelter als MACRO_TTL, werden die alten Daten
+    sofort angezeigt und im Hintergrund erneuert (kein Warten bei jedem Klick)."""
+    now = time.time()
+    data, t = _macro_cache["data"], _macro_cache["t"]
+    if data is None or force:
+        with _macro_lock:
+            if _macro_cache["data"] is None or force:
+                _macro_cache.update(data=_compute_fresh(deps), t=time.time())
+        return _macro_cache["data"], _macro_cache["t"]
+    if now - t > MACRO_TTL and not _macro_cache["refreshing"]:
+        _refresh_in_background(deps)
+    return data, t
+
+
+def cached_pair_df(pair: str, sd: dict) -> tuple[pd.DataFrame | None, str]:
+    key = (pair, sd.get("price_source", "Pepperstone"))
+    hit = _season_cache.get(key)
+    if hit and time.time() - hit[2] < SEASON_TTL:
+        return hit[0], hit[1]
+    df, src = load_pair_df(pair, sd)
+    if df is not None:
+        _season_cache[key] = (df, src, time.time())
+    return df, src
+
+
+@(st.cache_data(ttl=SEASON_TTL, show_spinner=False, max_entries=500) if st else (lambda f: f))
+def season_result(_df: pd.DataFrame, key: tuple, _sd: dict) -> tuple[list, pd.DataFrame, pd.DataFrame]:
+    """Kurve + Fenster-Trades; Cache-Schluessel = (Paar, Quelle, Historie, Start, Tage)."""
+    _pair, _src, lookback, sm, sd_, em, ed = key
+    years = _sd["filter_years"](_df, lookback, "Alle Jahre")
+    if not years:
+        return [], pd.DataFrame(), pd.DataFrame()
+    trades = _sd["analyze_window"](_df, sm, sd_, em, ed, years)
+    curve = _sd["build_curve"](_df, years)
+    return years, trades, curve
 
 
 # ── UI ───────────────────────────────────────────────────────────────────────
@@ -315,8 +416,8 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     _css()
     st.markdown("## 🧭 Makro & Seasonality")
 
-    with st.spinner("Lade Makro-, Risiko- und COT-Daten …"):
-        data = compute_all(deps)
+    with st.spinner("Lade Makro-, Risiko- und COT-Daten (nur beim ersten Aufruf, danach aus dem Cache) …"):
+        data, data_t = get_macro_data(deps)
 
     exported = deps["exported_at"]()
     cal = data.get("calendar")
@@ -324,8 +425,14 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
         last_actual = cal[cal["actual"].notna()]["time_utc"].max()
         if pd.notna(last_actual) and (data["now"] - last_actual).days > CONFIG["mt5_stale_days"]:
             st.warning(f"⚠️ MT5-Kalender veraltet: letzter Actual-Wert vom {last_actual:%d.%m.%Y}.")
-    st.caption(f"Fundamentale Richtung (1–4 Wochen) + Saisonalität je Paar · Stand MT5-Export: "
-               f"{exported or 'unbekannt'} · unvalidierte Heuristik, kein Finanzrat")
+    age_min = int((time.time() - data_t) // 60)
+    c_cap, c_btn = st.columns([6, 1])
+    c_cap.caption(f"Fundamentale Richtung (1–4 Wochen) + Saisonalität je Paar · Stand MT5-Export: "
+                  f"{exported or 'unbekannt'} · Makro-Daten vor {age_min} Min. geladen · "
+                  "unvalidierte Heuristik, kein Finanzrat")
+    if c_btn.button("🔄 Neu laden", key="ms_reload", help="Makro-Daten sofort neu abrufen (dauert ein paar Sekunden)"):
+        with st.spinner("Lade Makro-Daten neu …"):
+            data, data_t = get_macro_data(deps, force=True)
 
     # 1) Marktueberblick in einer Zeile
     _overview_strip(data, PAIRS)
@@ -345,7 +452,7 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     code = r.get("code", pair)
 
     # Saison berechnen (vor dem Banner, damit die Ampel beides kennt)
-    df, source = load_pair_df(pair, season_deps)
+    df, source = cached_pair_df(pair, season_deps)
     sb = season_bias(pd.Series(dtype=float))
     trades = pd.DataFrame()
     curve = pd.DataFrame()
@@ -353,12 +460,10 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     today = date.today()
     start_m, end_m = window_markers(today, days)
     if df is not None:
-        years = season_deps["filter_years"](df, LOOKBACKS[lb_label], "Alle Jahre")
-        if years:
-            trades = season_deps["analyze_window"](df, start_m.month, start_m.day, end_m.month, end_m.day, years)
-            curve = season_deps["build_curve"](df, years)
-            if not trades.empty:
-                sb = season_bias(trades["Profit %"])
+        key = (pair, source, LOOKBACKS[lb_label], start_m.month, start_m.day, end_m.month, end_m.day)
+        years, trades, curve = season_result(df, key, season_deps)
+        if not trades.empty:
+            sb = season_bias(trades["Profit %"])
 
     # 3) Gesamtampel
     _combined_banner(pair, r["verdict"], sb, horizon_label)
@@ -392,7 +497,15 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
 
     # 6) Alles Weitere eingeklappt
     st.markdown("<div style='height:6px'></div>", unsafe_allow_html=True)
-    with st.expander(f"🔎 Makro-Details {pair} (Zinsen, Risiko, Daten, COT, Kalender, KI)"):
+    st.markdown('<div class="ms-sub" style="margin:4px 0">Mehr anzeigen (wird erst beim Einschalten geladen):</div>',
+                unsafe_allow_html=True)
+    t1, t2, t3 = st.columns(3)
+    show_det = t1.toggle(f"🔎 Makro-Details {pair}", key="ms_show_details")
+    show_plan = t2.toggle("🗓️ Tagesplan, Carry & Daily Bias", key="ms_show_plan")
+    show_all = t3.toggle("📋 Alle 28 Paare", key="ms_show_all")
+
+    if show_det:
+        st.markdown(f'<div class="ms-sec">🔎 Makro-Details {pair}</div>', unsafe_allow_html=True)
         tabs = st.tabs(["Zinsen & Notenbanken", "Risikostimmung", "Daten-Überraschungen",
                         "Positionierung (COT)", "Kalender 4 Wochen", "KI-Einschätzung", "Methodik"])
         with tabs[0]:
@@ -418,7 +531,7 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
         with tabs[6]:
             _tab_method()
 
-    with st.expander("🗓️ Tagesplan, Carry-Ampel & Daily Bias"):
+    if show_plan:
         render_tagesplan(data)
         try:
             from carry_ampel import render_carry_ampel
@@ -431,5 +544,6 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
         except Exception as exc:
             st.warning(f"Daily Bias konnte nicht geladen werden: {exc}")
 
-    with st.expander("📋 Alle 28 Paare im Makro-Vergleich"):
+    if show_all:
+        st.markdown('<div class="ms-sec">📋 Alle 28 Paare</div>', unsafe_allow_html=True)
         _render_overview(data, PAIRS, "Paar")
