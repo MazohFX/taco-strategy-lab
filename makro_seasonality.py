@@ -26,7 +26,7 @@ except Exception:  # Tests ohne Streamlit
     st = None
 
 HORIZONS = {"1 Woche": 7, "2 Wochen": 14, "4 Wochen": 28}
-LOOKBACKS = {"10 J": 10, "15 J": 15, "20 J": 20, "Max": None}
+LOOKBACKS = {"5 J": 5, "10 J": 10, "15 J": 15, "20 J": 20, "Max": None}
 MIN_SEASON_YEARS = 5
 HIT_LONG, HIT_SHORT = 60.0, 40.0          # Trefferquote fuer Saison-Bias (unvalidiert)
 HIT_STRONG_LONG, HIT_STRONG_SHORT = 70.0, 30.0
@@ -462,7 +462,7 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     pair = c_pair.selectbox("Paar", PAIRS, key="ms_pair")
     horizon_label = c_hor.radio("Saison-Zeitraum ab heute", list(HORIZONS), index=2, horizontal=True,
                                 key="ms_horizon")
-    lb_label = c_lb.radio("Saison-Historie", list(LOOKBACKS), index=1, horizontal=True, key="ms_lookback")
+    lb_label = c_lb.radio("Saison-Historie", list(LOOKBACKS), index=2, horizontal=True, key="ms_lookback")
     days = HORIZONS[horizon_label]
 
     r = data["results"][pair] if not loading else None
