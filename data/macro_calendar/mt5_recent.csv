@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-302734,392070005,current-account-nsa,JPY,JP,Leistungsbilanz n.s.a.,Medium,currency,2026-10-07 23:50,2026-08-01,,4482.2,2988.9,,
-302736,392070008,adjusted-current-account,JPY,JP,Bereinigte Leistungsbilanz,Medium,currency,2026-10-07 23:50,2026-08-01,,3139.2,2523.1,,
 319640,276010007,trade-balance,EUR,DE,Handelsbilanz,Medium,currency,2026-10-08 06:00,2026-08-01,,16.8,21.3,,
 283827,826020023,boe-credit-conditions-survey,GBP,GB,BoE Umfrage zu den Kreditbedingungen,Medium,none,2026-10-08 08:30,1970-01-01,,,,,
 283831,826020024,boe-bank-liabilities-survey,GBP,GB,BoE Umfrage zu den Bankverbindlichkeiten,Medium,none,2026-10-08 08:30,1970-01-01,,,,,
