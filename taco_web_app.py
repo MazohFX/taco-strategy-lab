@@ -11559,6 +11559,9 @@ if test_mode == "🧭 Makro & Seasonality":
         "filter_years": filter_years_by_lookback_and_cycle,
         "analyze_window": analyze_seasonal_window,
         "build_curve": build_seasonal_curve,
+        "stats_panel": render_season_stats_panel,
+        "compute_stats": compute_season_stats,
+        "base_layout": _seasonality_base_layout,
     })
     st.stop()
 

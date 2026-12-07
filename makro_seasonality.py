@@ -271,6 +271,14 @@ def _css() -> None:
         .ms-v{font-size:1.15rem;font-weight:700;color:#e2e8f0}
         .ms-sec{font-size:1.05rem;font-weight:700;color:#e2e8f0;margin:18px 0 6px 0}
         .ms-sub{color:#94a3b8;font-size:.82rem}
+        .season-panel{background:#141c28;border:1px solid rgba(148,163,184,.13);border-radius:6px;padding:9px 12px;margin-bottom:8px}
+        .season-panel-title{color:#9fb0c7;text-transform:uppercase;letter-spacing:.03em;font-size:.68rem;font-weight:700;text-align:center;margin-bottom:7px}
+        .season-stat-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+        .season-stat{text-align:center;color:#9fb0c7;font-size:.68rem;line-height:1.15}
+        .season-stat strong{display:block;color:#63c7e8;font-size:.90rem;line-height:1.1;margin-bottom:2px}
+        .season-stat.negative strong{color:#e36d5c}
+        .season-stat.neutral strong{color:#d6e3f3}
+        .ms-badge{display:inline-block;background:#62c8e8;color:#0f172a;border-radius:4px;padding:4px 10px;font-size:.8rem;font-weight:800}
         </style>
         """,
         unsafe_allow_html=True,
@@ -343,33 +351,76 @@ def _combined_banner(pair: str, macro_v: dict, sb: dict, horizon_label: str) -> 
     )
 
 
-def _season_chart(curve: pd.DataFrame, start_m: pd.Timestamp, end_m: pd.Timestamp, bias: str):
+def _season_chart(curve: pd.DataFrame, start_m: pd.Timestamp, end_m: pd.Timestamp, title: str,
+                  base_layout=None):
+    """Ganzes Jahr (Jan–Dez) wie im Seasonality Lab: Flaeche + Linie, heute-Linie, markierter
+    Zeitraum mit Werten; mit der Maus ein Rechteck aufziehen waehlt einen neuen Zeitraum."""
     import plotly.graph_objects as go
     cv = curve.copy()
     cv["y"] = cv["indexed"].rolling(7, center=True, min_periods=1).mean()
-    col = _label_color(bias) if bias in ("LONG", "SHORT") else "#62c8e8"
-    fill = {"LONG": "rgba(34,197,94,.14)", "SHORT": "rgba(239,68,68,.14)"}.get(bias, "rgba(148,163,184,.12)")
+    floor, ceil = min(float(cv["y"].min()), 100.0), max(float(cv["y"].max()), 100.0)
+    pad = max((ceil - floor) * 0.16, 1.5)
+    label_y = ceil + pad * 0.58
 
+    def val(m: pd.Timestamp) -> float:
+        return float(cv.loc[(cv["plot_date"] - m).abs().idxmin(), "y"])
+
+    t = date.today()
+    today_m = pd.Timestamp(year=2001, month=t.month, day=28 if (t.month == 2 and t.day == 29) else t.day)
     fig = go.Figure()
-    fig.add_trace(go.Scatter(x=cv["plot_date"], y=cv["y"], mode="lines", line=dict(color="#62c8e8", width=2),
-                             hovertemplate="%{x|%d.%m}: %{y:.2f}<extra></extra>"))
-    # Fenster markieren (ueber den Jahreswechsel in zwei Teilen)
+    fig.add_trace(go.Scatter(x=cv["plot_date"], y=cv["y"], mode="lines", line={"width": 0},
+                             fill="tozeroy", fillcolor="rgba(98,200,232,.13)", hoverinfo="skip", showlegend=False))
+    fig.add_trace(go.Scatter(x=cv["plot_date"], y=cv["y"], mode="lines",
+                             line={"color": "#62c8e8", "width": 2.1, "shape": "spline", "smoothing": 0.55},
+                             hovertemplate="%{x|%d. %b}<br>Index %{y:.2f}<extra></extra>", showlegend=False))
+    fig.add_vline(x=today_m, line_color="#c0267a", line_width=2)
+    fig.add_annotation(x=today_m, y=1.0, yref="paper", yanchor="bottom", text="heute", showarrow=False,
+                       font={"size": 10, "color": "#f0abfc"})
+    for m in (start_m, end_m):
+        fig.add_vline(x=m, line_color="rgba(226,232,240,.82)", line_width=1.3)
     spans = [(start_m, end_m)] if end_m >= start_m else [
         (start_m, pd.Timestamp("2001-12-31")), (pd.Timestamp("2001-01-01"), end_m)]
     for a, b in spans:
-        fig.add_vrect(x0=a, x1=b, fillcolor=fill, line_width=0, layer="below")
-        seg = cv[(cv["plot_date"] >= a) & (cv["plot_date"] <= b)]
-        fig.add_trace(go.Scatter(x=seg["plot_date"], y=seg["y"], mode="lines", line=dict(color=col, width=3.5),
-                                 hoverinfo="skip"))
-    fig.add_vline(x=start_m, line=dict(color="#e2e8f0", width=1, dash="dot"))
-    fig.add_annotation(x=start_m, y=1.02, yref="paper", text="heute", showarrow=False,
-                       font=dict(color="#e2e8f0", size=11))
-    fig.update_layout(template="plotly_dark", height=300, showlegend=False,
-                      paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      margin=dict(t=24, b=24, l=44, r=12),
-                      xaxis=dict(tickformat="%b", dtick="M1", showgrid=False),
-                      yaxis=dict(gridcolor="rgba(148,163,184,.10)", title=None))
+        fig.add_vrect(x0=a, x1=b, fillcolor="#62c8e8", opacity=0.11, line_width=0)
+    for m in (start_m, end_m):
+        fig.add_annotation(x=m, y=label_y, text=f"{m:%d %b}: {val(m):.2f}", showarrow=False,
+                           bgcolor="rgba(31,41,55,.92)", bordercolor="rgba(226,232,240,.22)", borderpad=4,
+                           font={"size": 10, "color": "#dbeafe"})
+    fig.add_annotation(text="seasonality", xref="paper", yref="paper", x=0.5, y=0.52, showarrow=False,
+                       font={"size": 54, "color": "rgba(148,163,184,.105)"})
+    if base_layout is not None:
+        fig.update_layout(**base_layout(title, 640))
+    else:
+        fig.update_layout(template="plotly_dark", height=640, title=title, showlegend=False)
+    fig.update_layout(dragmode="select", uirevision="ms_full_year", hovermode="x unified")
+    fig.update_xaxes(tickformat="%b", dtick="M1", showspikes=False, fixedrange=True,
+                     range=[pd.Timestamp("2001-01-01"), pd.Timestamp("2001-12-31")])
+    fig.update_yaxes(title="", fixedrange=True, range=[floor - pad, ceil + pad])
     return fig
+
+
+def parse_box_selection(state) -> tuple[pd.Timestamp, pd.Timestamp] | None:
+    """Rechteck-Auswahl aus st.plotly_chart (on_select) -> (Start, Ende) im Dummy-Jahr 2001."""
+    if not state:
+        return None
+    sel = state.get("selection") if isinstance(state, dict) else getattr(state, "selection", None)
+    if not sel:
+        return None
+    boxes = sel.get("box") if isinstance(sel, dict) else getattr(sel, "box", None)
+    for box in boxes or []:
+        xs = box.get("x") if isinstance(box, dict) else getattr(box, "x", None)
+        if xs and len(xs) >= 2:
+            a, b = sorted([pd.Timestamp(xs[0]), pd.Timestamp(xs[1])])
+            a = pd.Timestamp(year=2001, month=a.month, day=a.day) if a.year == 2001 else pd.Timestamp("2001-01-01")
+            b = pd.Timestamp(year=2001, month=b.month, day=b.day) if b.year == 2001 else pd.Timestamp("2001-12-31")
+            if (b - a).days >= 1:
+                return a, b
+    return None
+
+
+def _reset_window() -> None:
+    st.session_state.pop("ms_sel", None)
+    st.session_state.pop("ms_season_chart", None)
 
 
 def _year_bars(trades: pd.DataFrame):
@@ -461,7 +512,8 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     c_pair, c_hor, c_lb = st.columns([1.4, 1.3, 1.3])
     pair = c_pair.selectbox("Paar", PAIRS, key="ms_pair")
     horizon_label = c_hor.radio("Saison-Zeitraum ab heute", list(HORIZONS), index=2, horizontal=True,
-                                key="ms_horizon")
+                                key="ms_horizon", on_change=_reset_window,
+                                help="Standard-Zeitraum. Im Chart kannst du mit der Maus jeden anderen Zeitraum aufziehen.")
     lb_label = c_lb.radio("Saison-Historie", list(LOOKBACKS), index=2, horizontal=True, key="ms_lookback")
     days = HORIZONS[horizon_label]
 
@@ -475,7 +527,15 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     curve = pd.DataFrame()
     years: list[int] = []
     today = date.today()
-    start_m, end_m = window_markers(today, days)
+    picked = parse_box_selection(st.session_state.get("ms_season_chart"))
+    if picked:
+        st.session_state["ms_sel"] = (picked[0].isoformat(), picked[1].isoformat())
+    if st.session_state.get("ms_sel"):
+        start_m, end_m = (pd.Timestamp(x) for x in st.session_state["ms_sel"])
+        window_label = f"{start_m:%d.%m.}–{end_m:%d.%m.}"
+    else:
+        start_m, end_m = window_markers(today, days)
+        window_label = horizon_label
     if df is not None:
         key = (pair, source, LOOKBACKS[lb_label], start_m.month, start_m.day, end_m.month, end_m.day)
         years, trades, curve = season_result(df, key, season_deps)
@@ -484,34 +544,59 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
 
     # 3) Gesamtampel
     if not loading:
-        _combined_banner(pair, r["verdict"], sb, horizon_label)
+        _combined_banner(pair, r["verdict"], sb, window_label)
 
         # 4) Makro
         st.markdown('<div class="ms-sec">🌐 Makro</div>', unsafe_allow_html=True)
         _render_verdict(pair, r, code)
 
-    # 5) Saison
-    end_txt = (today + timedelta(days=days)).strftime("%d.%m.")
-    st.markdown(f'<div class="ms-sec">📅 Saisonalität · {today:%d.%m.} – {end_txt}</div>', unsafe_allow_html=True)
+    # 5) Saison – Layout wie im Seasonality Lab
+    st.markdown('<div class="ms-sec">📅 Saisonalität</div>', unsafe_allow_html=True)
     if df is None:
         st.info(f"Keine Kursdaten für {pair} gefunden (weder MT5-CSV noch Yahoo).")
     elif curve.empty or trades.empty:
         st.info("Für diese Auswahl reichen die Jahre nicht für eine saisonale Kurve.")
     else:
-        c_chart, c_stats = st.columns([3.2, 1.25])
+        own = bool(st.session_state.get("ms_sel"))
+        cb1, cb2 = st.columns([5, 1])
+        cb1.markdown(
+            f'<span class="ms-badge">{start_m:%d %b} – {end_m:%d %b}</span> '
+            f'<span class="ms-sub">&nbsp;{"eigene Auswahl" if own else "Standard ab heute (" + horizon_label + ")"} · '
+            f'{len(years)} Jahre ({min(years)}–{max(years)}) · {source} · '
+            'Zeitraum ändern: im Chart mit der Maus ein Rechteck aufziehen</span>',
+            unsafe_allow_html=True)
+        if own:
+            cb2.button("↺ ab heute", key="ms_reset_sel", on_click=_reset_window, width="stretch",
+                       help="Zurück zum Standard-Zeitraum ab heute")
+        c_chart, c_stats = st.columns([4.35, 1.2])
         with c_chart:
-            st.plotly_chart(_season_chart(curve, start_m, end_m, sb["label"]), width="stretch",
-                            key="ms_season_chart")
+            st.plotly_chart(
+                _season_chart(curve, start_m, end_m, f"Saisonaler Verlauf {pair} · {len(years)} Jahre",
+                              season_deps.get("base_layout")),
+                width="stretch", key="ms_season_chart", on_select="rerun", selection_mode=("box",),
+                config={"displayModeBar": False, "scrollZoom": False, "doubleClick": "reset"},
+            )
         with c_stats:
-            st.markdown(_stat_card(sb, years, source), unsafe_allow_html=True)
-        st.markdown(f'<div class="ms-sub" style="margin:2px 0 0 4px">Rendite im Zeitraum je Jahr '
-                    f'(Einstieg Close am {today:%d.%m.}, Ausstieg Close am {end_txt})</div>', unsafe_allow_html=True)
+            all_years = sorted(pd.Index(df.index.year).unique().astype(int).tolist())
+            if "stats_panel" in season_deps and "compute_stats" in season_deps:
+                season_deps["stats_panel"](season_deps["compute_stats"](df, trades, years, all_years), key_suffix="ms")
+            else:
+                st.markdown(_stat_card(sb, years, source), unsafe_allow_html=True)
+            p = sb.get("p")
+            if p is not None:
+                pc = _C["pos"] if p <= 0.05 else _C["warn"] if p <= 0.10 else _C["muted"]
+                st.markdown(f'<div class="season-panel"><div class="season-panel-title">Signifikanz</div>'
+                            f'<div class="season-stat neutral"><strong style="color:{pc}">p = {p:.3f}</strong>'
+                            f'Binomialtest gegen 50 %</div></div>', unsafe_allow_html=True)
+        st.markdown(f'<div class="ms-sub" style="margin:2px 0 0 4px">Rendite im Zeitraum {start_m:%d.%m.}–{end_m:%d.%m.} '
+                    f'je Jahr (Einstieg Close am ersten, Ausstieg Close am letzten Handelstag)</div>',
+                    unsafe_allow_html=True)
         st.plotly_chart(_year_bars(trades), width="stretch", key="ms_year_bars")
         if sb.get("reason"):
             st.caption(sb["reason"])
         st.caption(f"Saison-Bias: LONG ab {HIT_LONG:.0f} % Trefferquote und positivem Median, SHORT bis "
-                   f"{HIT_SHORT:.0f} % und negativem Median, „stark“ ab 70 / 30 %. p-Wert = Binomialtest gegen "
-                   "50 %; ≤ 0,05 gilt als belastbar. Keine Kosten, kein Out-of-Sample – Info, kein Signal.")
+                   f"{HIT_SHORT:.0f} % und negativem Median, „stark“ ab 70 / 30 %. p ≤ 0,05 gilt als belastbar. "
+                   "Keine Kosten, kein Out-of-Sample – Info, kein Signal.")
 
     if loading:
         return
