@@ -1,12 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-287369,36520001,cftc-aud-non-commercial-net-positions,AUD,AU,CFTC AUD nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-287510,392520001,cftc-jpy-non-commercial-net-positions,JPY,JP,CFTC JPY nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-287745,826520001,cftc-gbp-non-commercial-net-positions,GBP,GB,CFTC GBP nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-287886,840520003,cftc-gold-non-commercial-net-positions,USD,US,CFTC Gold nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-287933,840520004,cftc-crude-oil-non-commercial-net-positions,USD,US,CFTC Rohöl nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-287980,840520005,cftc-sp-500-non-commercial-net-positions,USD,US,CFTC Gold nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-288262,840520011,cftc-nasdaq-100-non-commercial-net-positions,USD,US,CFTC Nasdaq 100 Nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
-288309,999520001,cftc-eur-non-commercial-net-positions,EUR,EU,CFTC EUR nichtkommerzielle Nettopositionen,Medium,position,2026-10-09 19:30,2026-10-06,,,,,
 319688,276010020,cpi-mm,EUR,DE,CPI m/m,Medium,percent,2026-10-13 06:00,2026-09-01,,,,,
 319696,276010021,cpi-yy,EUR,DE,CPI y/y,Medium,percent,2026-10-13 06:00,2026-09-01,,,,,
 287287,840120001,existing-home-sales,USD,US,Tatsächliche Hausverkäufe,High,none,2026-10-13 14:00,2026-09-01,,4.02,3.98,,
