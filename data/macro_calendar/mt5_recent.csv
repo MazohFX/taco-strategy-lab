@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-278064,124010011,employment-change,CAD,CA,Beschäftigungsentwicklung,Medium,job,2026-10-09 12:30,2026-09-01,,-0.7,-41.7,,
-278100,124010014,unemployment-rate,CAD,CA,Arbeitslosenrate,Medium,percent,2026-10-09 12:30,2026-09-01,,6.3,6.4,,
 268715,840210001,michigan-consumer-sentiment,USD,US,Michigan Konsumklima,Medium,none,2026-10-09 14:00,2026-10-01,,44.7,48.1,,
 268739,840210002,michigan-consumer-expectations,USD,US,Michigan Konsumentenerwartungen,Medium,none,2026-10-09 14:00,2026-10-01,,42.6,46.3,,
 268787,840210004,michigan-inflation-expectations,USD,US,Michigan Inflationserwartungen,Medium,percent,2026-10-09 14:00,2026-10-01,,4.3,4.6,,
