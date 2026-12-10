@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Callable
 
+import threading
 import numpy as np
 import pandas as pd
 
@@ -904,6 +905,9 @@ def _trading_dates(index) -> pd.DatetimeIndex:
     return (idx + pd.Timedelta(hours=12)).normalize()
 
 
+_YF_LOCK = threading.Lock()
+
+
 @_cache(60 * 60)
 def fetch_daily_close(symbol: str, period: str = "1y") -> pd.Series:
     """Tagesschlusskurse. Mit explizitem Startdatum statt period=..., weil Yahoo bei
@@ -928,9 +932,14 @@ def fetch_daily_close(symbol: str, period: str = "1y") -> pd.Series:
 
     try:
         import yfinance as yf
-        s = _clean(yf.download(symbol, start=start, interval="1d", progress=False, auto_adjust=False))
+        # yfinance ist nicht thread-sicher (yf.download teilt einen globalen Puffer):
+        # parallele Abrufe koennen haengen oder Kurse vertauschen -> nacheinander, mit Timeout.
+        with _YF_LOCK:
+            s = _clean(yf.download(symbol, start=start, interval="1d", progress=False,
+                                   auto_adjust=False, threads=False, timeout=20))
         if s.empty or (s.index[-1] - s.index[0]).days < years * 365 * 0.8:
-            alt = _clean(yf.Ticker(symbol).history(start=start, interval="1d", auto_adjust=False))
+            with _YF_LOCK:
+                alt = _clean(yf.Ticker(symbol).history(start=start, interval="1d", auto_adjust=False, timeout=20))
             if len(alt) > len(s):
                 s = alt
         return s

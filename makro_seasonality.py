@@ -163,18 +163,19 @@ def load_pair_df(pair: str, sd: dict) -> tuple[pd.DataFrame | None, str]:
 
 # ── Caches (prozessweit, fuer alle Besucher und alle Klicks geteilt) ─────────
 MACRO_TTL = 10 * 60        # Makro-Daten hoechstens 10 Min. alt; danach im Hintergrund erneuern
+MACRO_STUCK = 150          # laeuft ein Hintergrund-Abruf laenger, gilt er als haengend -> neu starten
+MACRO_OFFER_DIRECT = 75    # ab hier auf der Seite "direkt laden" anbieten
 SEASON_TTL = 6 * 60 * 60   # Tageskurse aendern sich nur einmal am Tag
-_macro_cache: dict = {"data": None, "t": 0.0, "refreshing": False}
+_macro_cache: dict = {"data": None, "t": 0.0, "refreshing": False, "started": 0.0, "gen": 0, "error": None}
 _macro_lock = threading.Lock()
 _season_cache: dict = {}
 
 
 def _prefetch_network(deps: dict) -> None:
-    """Die langsamen Netz-Abrufe von compute_all (Yahoo + CFTC) parallel statt nacheinander
-    anstossen; sie landen im st.cache_data von macro_dashboard, compute_all liest sie dann sofort."""
+    """CFTC-Abrufe parallel anstossen (landen im st.cache_data von macro_dashboard, compute_all
+    liest sie dann sofort). Yahoo laeuft bewusst NICHT parallel: yfinance ist nicht thread-sicher
+    (haengende Abrufe / vertauschte Kurse) – das erledigt compute_all nacheinander."""
     import macro_dashboard as md
-    jobs = [(md.fetch_daily_close, (sym, period)) for sym, period in
-            (("^VIX", "5y"), ("^GSPC", "1y"), ("^N225", "1y"), ("JPY=X", "1y"))]
     markets = set()
     for label in set(md.CURRENCY_COT_LABELS.values()) | {f["cot"] for f in md.FUTURES.values()}:
         try:
@@ -183,13 +184,16 @@ def _prefetch_network(deps: dict) -> None:
             m = None
         if m:
             markets.add(m)
-    jobs += [(md.fetch_cot_net_pct, (m, md.CONFIG["cot_years"])) for m in markets]
-    with ThreadPoolExecutor(max_workers=12) as ex:
-        for f in [ex.submit(fn, *args) for fn, args in jobs]:
-            try:
-                f.result(timeout=60)
-            except Exception:
-                pass
+    ex = ThreadPoolExecutor(max_workers=8)
+    futures = [ex.submit(md.fetch_cot_net_pct, m, md.CONFIG["cot_years"]) for m in markets]
+    deadline = time.time() + 45
+    for f in futures:
+        try:
+            f.result(timeout=max(0.1, deadline - time.time()))
+        except Exception:
+            pass
+    # Nicht auf haengende Abrufe warten (frueher blockierte hier das 'with', ohne Ende)
+    ex.shutdown(wait=False, cancel_futures=True)
 
 
 def _compute_fresh(deps: dict) -> dict:
@@ -202,20 +206,37 @@ def _compute_fresh(deps: dict) -> dict:
 
 
 def _refresh_in_background(deps: dict) -> None:
+    with _macro_lock:
+        _macro_cache["gen"] += 1
+        gen = _macro_cache["gen"]
+        _macro_cache.update(refreshing=True, started=time.time())
+
     def run():
         try:
             data = _compute_fresh(deps)
             with _macro_lock:
-                _macro_cache.update(data=data, t=time.time())
+                _macro_cache.update(data=data, t=time.time(), error=None)
         except Exception as exc:
-            _macro_cache["error"] = str(exc)
+            _macro_cache["error"] = f"{type(exc).__name__}: {exc}"
         finally:
-            _macro_cache["refreshing"] = False
+            with _macro_lock:
+                if _macro_cache["gen"] == gen:   # ein neuerer Abruf hat uebernommen -> Flag nicht anfassen
+                    _macro_cache["refreshing"] = False
     # Bewusst OHNE Script-Kontext: der Thread soll weiterlaufen, auch wenn die Seite neu
     # gerendert oder verlassen wird (st.cache_data funktioniert auch ohne Kontext).
-    th = threading.Thread(target=run, daemon=True, name="makro-refresh")
-    _macro_cache["refreshing"] = True
-    th.start()
+    threading.Thread(target=run, daemon=True, name=f"makro-refresh-{gen}").start()
+
+
+def _refresh_stuck() -> bool:
+    return _macro_cache["refreshing"] and time.time() - _macro_cache["started"] > MACRO_STUCK
+
+
+def ensure_refresh(deps: dict) -> None:
+    """Hintergrund-Abruf starten, falls keiner laeuft – oder der laufende haengt."""
+    if not _macro_cache["refreshing"] or _refresh_stuck():
+        if _refresh_stuck():
+            _macro_cache["error"] = f"Abruf hing laenger als {MACRO_STUCK} s – neuer Versuch gestartet"
+        _refresh_in_background(deps)
 
 
 def get_macro_data(deps: dict, force: bool = False, wait: bool = True) -> tuple[dict | None, float]:
@@ -225,16 +246,15 @@ def get_macro_data(deps: dict, force: bool = False, wait: bool = True) -> tuple[
     data, t = _macro_cache["data"], _macro_cache["t"]
     if data is None and not force and not wait:
         # Kalter Start (nach Neustart/Deploy): Seite sofort zeigen, Makro im Hintergrund laden
-        if not _macro_cache["refreshing"]:
-            _refresh_in_background(deps)
+        ensure_refresh(deps)
         return None, 0.0
     if data is None or force:
+        fresh = _compute_fresh(deps)
         with _macro_lock:
-            if _macro_cache["data"] is None or force:
-                _macro_cache.update(data=_compute_fresh(deps), t=time.time())
+            _macro_cache.update(data=fresh, t=time.time(), error=None)
         return _macro_cache["data"], _macro_cache["t"]
-    if now - t > MACRO_TTL and not _macro_cache["refreshing"]:
-        _refresh_in_background(deps)
+    if now - t > MACRO_TTL:
+        ensure_refresh(deps)
     return data, t
 
 
@@ -473,14 +493,29 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
     loading = data is None
 
     if loading:
-        st.info("⏳ Makro-Daten werden im Hintergrund geladen (nur nach einem Neustart der Seite, ca. 30–60 s). "
-                "Die Saisonalität siehst du schon jetzt – der Makro-Teil erscheint automatisch.")
+        waited = int(time.time() - _macro_cache["started"]) if _macro_cache["started"] else 0
+        st.info(f"⏳ Makro-Daten werden im Hintergrund geladen (seit {waited} s, normal 30–60 s nach einem "
+                "Neustart). Die Saisonalität siehst du schon jetzt – der Makro-Teil erscheint automatisch.")
         if _macro_cache.get("error"):
             st.caption(f"Letzter Ladefehler: {_macro_cache['error']}")
+        if waited >= MACRO_OFFER_DIRECT or _macro_cache.get("error"):
+            if st.button("⚡ Makro jetzt direkt laden", key="ms_load_direct",
+                         help="Lädt die Makro-Daten sofort im Vordergrund (dauert ca. 30–60 s)"):
+                with st.spinner("Lade Makro-Daten …"):
+                    try:
+                        get_macro_data(deps, force=True)
+                    except Exception as exc:
+                        _macro_cache["error"] = f"{type(exc).__name__}: {exc}"
+                st.rerun()
 
         @st.fragment(run_every=3)
         def _wait_for_macro():
             if _macro_cache["data"] is not None:
+                st.rerun(scope="app")
+            # Abruf mit Fehler beendet oder haengt -> neu anstossen, statt ewig zu warten
+            idle = not _macro_cache["refreshing"] and time.time() - _macro_cache["started"] > 30
+            if idle or _refresh_stuck():
+                ensure_refresh(deps)
                 st.rerun(scope="app")
         _wait_for_macro()
 
