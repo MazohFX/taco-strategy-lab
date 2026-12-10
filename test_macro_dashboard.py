@@ -325,3 +325,24 @@ def test_annotate_intervention_brakes_jpy_weakness_only():
     assert md.annotate_verdict(_v("SHORT", -0.5), pills, "USDJPY", high)["display"] == "SHORT"
     assert md.annotate_verdict(_v("SHORT", -0.5), pills, "JPYUSD", mid)["display"] == "leicht SHORT"   # JPY-Future short
     assert md.annotate_verdict(_v("LONG", 0.5), pills, "EURUSD", high)["display"] == "LONG"
+
+
+def test_dax_uses_ecb_and_eurozone():
+    rows = []
+    # EZB zuletzt dovish (Zinssenkung), Fed/BoJ unveraendert -> fuer den DAX Rueckenwind
+    for cur, a, b in [("USD", 4.0, 4.0), ("EUR", 2.5, 2.0), ("JPY", 1.0, 1.0)]:
+        for t, v in (("2026-03-01", a), ("2026-09-17", b)):
+            rows.append({"event_code": md.RATE_DECISION_CODES[cur], "currency": cur, "event": "x",
+                         "importance": "High", "time_utc": pd.Timestamp(t), "actual": v})
+    cal = pd.DataFrame(rows)
+    p = md.score_rates_future("DAX", cal, NOW)
+    assert p.score > 0.3 and "EZB" in p.reason and p.extra["cur"] == "EUR"
+    seen = []
+    p = md.score_surprise_future("DAX", lambda c: (seen.append(c), (0.8, 7))[1])
+    assert seen == ["EUR"] and p.score > 0 and "Eurozone" in p.reason
+    idx = pd.date_range("2025-10-01", periods=260, freq="B")
+    app = md.risk_appetite(pd.Series(np.linspace(30, 12, 260), index=idx), None, None)
+    assert md.score_risk_future("DAX", app, app).score > 0
+    assert md.FUTURE_SYMBOLS["DAX"] == "^GDAXI" and md.price_symbol("DAX") == ("^GDAXI", False)
+    ev = md.score_event_future("DAX", _calendar(), NOW)
+    assert ev.base == "EUR"

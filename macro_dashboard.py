@@ -99,16 +99,19 @@ CENTRAL_BANK_NAMES = {"USD": "Fed", "EUR": "EZB", "GBP": "BoE", "AUD": "RBA",
 #   rates:    hawkishere Fed relativ zu den anderen Notenbanken
 #   surprise: US-Daten besser als erwartet
 #   risk:     Risk-on (0 = kein klarer Zusammenhang -> Saeule entfaellt)
+#   currency: Heimatwaehrung (Notenbank, Daten-Ueberraschungen, Termine); Standard USD
+#   cot:      CFTC-Markt (None = keine COT-Daten, z. B. DAX an der Eurex)
 FUTURES = {
     "Gold":       {"cot": "Gold",           "rates": -1, "surprise": -1, "risk": -1},
     "DXY":        {"cot": "DXY",            "rates": +1, "surprise": +1, "risk": -0.5},
     "Nasdaq 100": {"cot": "NQ Futures",     "rates": -1, "surprise": +1, "risk": +1},
     "S&P 500":    {"cot": "S&P500 Futures", "rates": -1, "surprise": +1, "risk": +1},
+    "DAX":        {"cot": None,             "rates": -1, "surprise": +1, "risk": +1, "currency": "EUR"},
 }
 # Fuer Aktienindizes nur den VIX als Risiko-Input nehmen (S&P-/Nikkei-Returns
 # waeren sonst der eigene Kurs).
-EQUITY_INDICES = {"Nasdaq 100", "S&P 500"}
-FUTURE_SYMBOLS = {"Gold": "GC=F", "DXY": "DX-Y.NYB", "Nasdaq 100": "^NDX", "S&P 500": "^GSPC",
+EQUITY_INDICES = {"Nasdaq 100", "S&P 500", "DAX"}
+FUTURE_SYMBOLS = {"Gold": "GC=F", "DXY": "DX-Y.NYB", "Nasdaq 100": "^NDX", "S&P 500": "^GSPC", "DAX": "^GDAXI",
                   "EUR": "6E=F", "GBP": "6B=F", "AUD": "6A=F", "NZD": "6N=F", "CAD": "6C=F", "CHF": "6S=F", "JPY": "6J=F"}
 # Exakte, aktuell gepflegte CFTC-Marktnamen (geprueft Okt. 2026). Die Volltextsuche
 # ueber COT_WATCHLIST trifft fuer NZD und DXY die alten, 2022 eingestellten Namen
@@ -522,30 +525,32 @@ def score_event(pair: str, calendar: pd.DataFrame, now: pd.Timestamp,
 def score_rates_future(name: str, calendar: pd.DataFrame, now: pd.Timestamp,
                        expected_change: Callable[[str], float | None] | None = None) -> Pillar:
     spec = FUTURES[name]
+    home = future_currency(name)
+    cb = CENTRAL_BANK_NAMES[home]
     infos = {c: policy_rate_info(calendar, c, now) for c in CURRENCIES}
-    usd = infos.get("USD")
+    usd = infos.get(home)
     if usd is None:
-        return _na("zinsen", "Keine MT5-Zinsentscheide für die Fed.")
+        return _na("zinsen", f"Keine MT5-Zinsentscheide für die {cb}.")
 
     def cyc(c):
         e = expected_change(c) if expected_change else None
         return infos[c]["change"] + (e or 0.0)
 
-    others = [cyc(c) for c in CURRENCIES if c != "USD" and infos.get(c) is not None]
+    others = [cyc(c) for c in CURRENCIES if c != home and infos.get(c) is not None]
     if not others:
         return _na("zinsen", "Zu wenige Zinsentscheide anderer Notenbanken.")
-    rel = cyc("USD") - float(np.mean(others))
+    rel = cyc(home) - float(np.mean(others))
     score = spec["rates"] * _tanh(rel, CONFIG["rates_cycle_scale"])
     if abs(rel) < 0.05:
-        txt = "Fed im Gleichschritt mit den anderen Notenbanken"
+        txt = f"{cb} im Gleichschritt mit den anderen Notenbanken"
     elif rel > 0:
-        txt = "Fed zuletzt hawkisher als die anderen Notenbanken"
+        txt = f"{cb} zuletzt hawkisher als die anderen Notenbanken"
     else:
-        txt = "Fed zuletzt dovisher als die anderen Notenbanken"
+        txt = f"{cb} zuletzt dovisher als die anderen Notenbanken"
     effect = "Rückenwind" if score > 0.15 else "Gegenwind" if score < -0.15 else "neutral"
     reason = f"{txt} ({rel:+.2f} %-Pkt.) – für {name} {effect}"
-    return Pillar("zinsen", float(np.clip(score, -1, 1)), reason, True, "USD", "",
-                  {"usd": usd, "rel": rel, "others_mean": float(np.mean(others))})
+    return Pillar("zinsen", float(np.clip(score, -1, 1)), reason, True, home, "",
+                  {"usd": usd, "cur": home, "rel": rel, "others_mean": float(np.mean(others))})
 
 
 def score_risk_future(name: str, appetite: dict | None, appetite_vix: dict | None) -> Pillar:
@@ -571,14 +576,23 @@ def score_risk_future(name: str, appetite: dict | None, appetite_vix: dict | Non
                   extra={**app, "beta_diff": sign})
 
 
+def future_currency(name: str) -> str:
+    return FUTURES.get(name, {}).get("currency", "USD")
+
+
+_REGION = {"USD": "US", "EUR": "Eurozone"}
+
+
 def score_surprise_future(name: str, surprise: Callable[[str], tuple[float | None, int]]) -> Pillar:
-    s, n = surprise("USD")
+    home = future_currency(name)
+    region = _REGION.get(home, home)
+    s, n = surprise(home)
     if s is None:
-        return _na("surprise", "Keine auswertbaren US-Releases.")
+        return _na("surprise", f"Keine auswertbaren {region}-Releases.")
     score = FUTURES[name]["surprise"] * _tanh(s, CONFIG["surprise_scale"])
     how = "besser" if s > 0.1 else "schlechter" if s < -0.1 else "etwa wie"
-    reason = f"US-Daten {how} als erwartet (USD {s:+.2f}, {n} Releases)"
-    return Pillar("surprise", float(score), reason, True, "USD", "", {"usd": s, "n": n})
+    reason = f"{region}-Daten {how} als erwartet ({home} {s:+.2f}, {n} Releases)"
+    return Pillar("surprise", float(score), reason, True, home, "", {"usd": s, "cur": home, "n": n})
 
 
 def score_cot_future(name: str, stats: dict | None) -> Pillar:
@@ -604,9 +618,11 @@ def score_cot_future(name: str, stats: dict | None) -> Pillar:
 
 
 def score_event_future(name: str, calendar: pd.DataFrame, now: pd.Timestamp) -> Pillar:
-    # USD-Termine wie bei einem USD-Paar (USDUSD -> beide Seiten USD).
-    p = score_event("USDUSD", calendar, now)
-    p.base, p.quote = "USD", ""
+    # USD-Termine wie bei einem USD-Paar (USDUSD -> beide Seiten USD); der DAX
+    # bekommt EUR- und USD-Termine (EURUSD).
+    home = future_currency(name)
+    p = score_event(f"{home}USD", calendar, now)
+    p.base, p.quote = home, ""
     return p
 
 
@@ -1026,13 +1042,15 @@ def compute_all(deps: dict) -> dict:
             "event": score_event(code, calendar, now, closes["usdjpy"]),
         }
         results[cur] = {"pillars": pillars, "verdict": overall(pillars, code, force_risk=True), "code": code}
-    for name in [n for n in FUTURE_LIST if n in FUTURES]:
-        spec = FUTURES[name]
+    # Alle Futures/Indizes berechnen (auch Gold, Nasdaq 100, S&P 500, DAX), nicht nur die
+    # der Uebersicht -- der Daily Bias und die Seite "Makro & Seasonality" brauchen sie.
+    for name, spec in FUTURES.items():
         pillars = {
             "zinsen": score_rates_future(name, calendar, now, expected),
             "risiko": score_risk_future(name, appetite, appetite_vix),
             "surprise": score_surprise_future(name, deps["surprise_index"]),
-            "cot": score_cot_future(name, cot_by_label(spec["cot"])),
+            "cot": (score_cot_future(name, cot_by_label(spec["cot"])) if spec.get("cot")
+                    else _na("cot", "Keine COT-Daten (Eurex-Future, nicht bei der CFTC gemeldet).")),
             "event": score_event_future(name, calendar, now),
         }
         results[name] = {"pillars": pillars, "verdict": overall(pillars, name), "code": name}
@@ -1196,8 +1214,9 @@ def _tab_rates(pair: str, r: dict) -> None:
     if pair in FUTURES:
         st.write(pil.reason)
         u = pil.extra["usd"]
+        cb = CENTRAL_BANK_NAMES.get(pil.extra.get("cur", "USD"), "Fed")
         st.dataframe(pd.DataFrame([{
-            "Fed-Leitzins": f"{u['rate']:.2f} %", "Änderung 6 Mon.": f"{u['change']:+.2f}",
+            f"{cb}-Leitzins": f"{u['rate']:.2f} %", "Änderung 6 Mon.": f"{u['change']:+.2f}",
             "Ø Änderung andere Notenbanken": f"{pil.extra['others_mean']:+.2f}",
             "Letzter Entscheid": f"{u['last_date']:%d.%m.%Y}",
             "Nächster Termin": f"{u['next_date']:%d.%m.%Y}" if u["next_date"] is not None else "nicht im Kalender",
@@ -1325,10 +1344,12 @@ def _tab_surprise(data: dict, pair: str, r: dict) -> None:
     st.write(pil.reason)
     hist = data["history"]
     if pair in FUTURES:
-        if hist is not None and not hist.empty and "USD" in hist:
-            fig = go.Figure(go.Scatter(x=hist.index, y=hist["USD"], name="USD", line=dict(color="#3b82f6")))
+        home = future_currency(pair)
+        if hist is not None and not hist.empty and home in hist:
+            fig = go.Figure(go.Scatter(x=hist.index, y=hist[home], name=home, line=dict(color="#3b82f6")))
             fig.add_hline(y=0, line_color="#475569")
-            st.plotly_chart(_plotly_layout(fig, title="US-Surprise-Index (1 Jahr)"), use_container_width=True)
+            st.plotly_chart(_plotly_layout(fig, title=f"{_REGION.get(home, home)}-Surprise-Index (1 Jahr)"),
+                            use_container_width=True)
         return
     base, quote = split_pair(pair)
     if hist is None or hist.empty or base not in hist or quote not in hist:
@@ -1429,6 +1450,9 @@ Basis minus Quote.
 **Futures** – Währungs-Futures (CHF, EUR, AUD, NZD, CAD, GBP, JPY) werden wie das Paar gegen den USD bewertet
 (z. B. CHF-Future = CHF/USD), nur die COT-Säule nutzt die Positionierung im Future selbst. DXY: Fed-Zinszyklus relativ
 zum Durchschnitt der anderen Notenbanken und US-Surprise-Index; COT aus dem Dollar-Index-Future.
+Indizes: Nasdaq 100 / S&P 500 wie oben mit Fed und US-Daten (hawkishere Fed belastet, bessere Daten stützen),
+Risiko nur über den VIX. DAX analog mit EZB-Zinszyklus und Eurozone-Surprise-Index; keine COT-Säule
+(Eurex-Future, nicht bei der CFTC), Termine aus EUR und USD.
 
 **Event-Risiko** – fließt nicht in den Score. Hoch = Notenbank-Sitzung in ≤ 7 Tagen oder hohes Interventionsrisiko.
 JPY-Interventionsrisiko ist eine Faustregel (USDJPY ≥ {CONFIG['intervention_level_mid']:.0f} oder ≥ {CONFIG['intervention_move_mid_pct']:.0f}% Anstieg in 20 Tagen).

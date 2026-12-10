@@ -196,6 +196,21 @@ def test_compute_bias_groups_and_horizons():
                 assert "Vorwochen" in r["flip"] or r["flip"] == "–"
 
 
+def test_dax_in_index_group():
+    assert db.GROUPS["Indizes & Gold"] == ["NQ", "ES", "DAX", "GC"]
+    assert db.ASSETS["DAX"]["macro"] == "DAX" and db.ASSETS["DAX"]["currency"] == "EUR"
+    # Equity-Schlagzeilen wirken auf den DAX wie auf ES, eigene Regeln nur auf den DAX
+    t = db.tag_headline("Stocks tumble as Fed signals rate hike")
+    assert t["effect"]["DAX"] == t["effect"]["ES"] == -1
+    t = db.tag_headline("DAX hits record as German stocks rally")
+    assert t["effect"]["DAX"] == 1
+    t = db.tag_headline("German stocks fall after weak Ifo survey")
+    assert t["effect"]["DAX"] == -1 and t["effect"]["NQ"] == 0
+    # Tape: VIX hoch belastet, S&P hoch stuetzt
+    assert db.tape_score("DAX", {"VIX": 8.0})["score"] < 0
+    assert db.tape_score("DAX", {"SPX": 1.5})["score"] > 0
+
+
 if __name__ == "__main__":
     import sys
     fails = 0

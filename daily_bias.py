@@ -4,7 +4,7 @@ Baustein fuer das Makro-Dashboard (macro_dashboard.py), nach dem Vorbild der
 "Vault Engine" (payoutvault.one), aber mit festen, nachvollziehbaren Regeln statt
 eines frei formulierenden Sprachmodells.
 
-Maerkte:   Indizes & Gold: NQ, ES, GC
+Maerkte:   Indizes & Gold: NQ, ES, DAX, GC
            Forex-Futures:  6E, 6B, 6J, 6A, 6N, 6C, 6S (Waehrung gegen USD) und DXY
 Horizont:  Daily  = heutige Session      (Kipp-Marke: Vortageshoch/-tief)
            Weekly = laufende/naechste Woche (Kipp-Marke: Vorwochenhoch/-tief)
@@ -65,6 +65,7 @@ BIAS_CONFIG = {
 ASSETS = {
     "NQ": {"name": "Nasdaq 100 Futures", "symbol": "NQ=F", "macro": "Nasdaq 100", "decimals": 2, "currency": "USD", "group": "idx"},
     "ES": {"name": "S&P 500 Futures", "symbol": "ES=F", "macro": "S&P 500", "decimals": 2, "currency": "USD", "group": "idx"},
+    "DAX": {"name": "DAX Futures", "symbol": "^GDAXI", "macro": "DAX", "decimals": 1, "currency": "EUR", "group": "idx"},
     "GC": {"name": "Gold Futures", "symbol": "GC=F", "macro": "Gold", "decimals": 1, "currency": "USD", "group": "idx"},
     "6E": {"name": "Euro (EUR/USD)", "symbol": "6E=F", "macro": "EUR", "decimals": 5, "currency": "EUR", "group": "fx"},
     "6B": {"name": "Pfund (GBP/USD)", "symbol": "6B=F", "macro": "GBP", "decimals": 4, "currency": "GBP", "group": "fx"},
@@ -75,7 +76,7 @@ ASSETS = {
     "6S": {"name": "Franken (CHF/USD)", "symbol": "6S=F", "macro": "CHF", "decimals": 4, "currency": "CHF", "group": "fx"},
     "DXY": {"name": "US-Dollar-Index", "symbol": "DX-Y.NYB", "macro": "DXY", "decimals": 2, "currency": "USD", "group": "fx"},
 }
-GROUPS = {"Indizes & Gold": ["NQ", "ES", "GC"],
+GROUPS = {"Indizes & Gold": ["NQ", "ES", "DAX", "GC"],
           "Forex-Futures": ["6E", "6B", "6J", "6A", "6N", "6C", "6S", "DXY"]}
 
 # Tape-Treiber: Yahoo-Symbol, Einheit der Veraenderung, Skala fuer 1 Tag (tanh ~0.76 bei 1 Skala)
@@ -93,6 +94,9 @@ DRIVERS = {
 SENSITIVITY = {
     "NQ": {"VIX": -1.0, "US10Y": -1.0, "DXY": -0.4, "BTC": +0.3},
     "ES": {"VIX": -1.0, "US10Y": -0.6, "DXY": -0.4, "BTC": +0.2},
+    # DAX: haengt an Risikostimmung und Wall Street; staerkerer Dollar (= schwaecherer Euro) hilft
+    # den Exporteuren, steigende Renditen und Oel belasten.
+    "DAX": {"VIX": -1.0, "SPX": +0.6, "US10Y": -0.4, "DXY": +0.3, "OIL": -0.2},
     "GC": {"VIX": +0.4, "US10Y": -1.0, "DXY": -1.0, "OIL": +0.3},
     "6E": {"US10Y": -0.8, "VIX": -0.2, "SPX": +0.2},
     "6B": {"US10Y": -0.8, "VIX": -0.4, "SPX": +0.3},
@@ -104,7 +108,8 @@ SENSITIVITY = {
     "DXY": {"US10Y": +1.0, "VIX": +0.4, "SPX": -0.2},
 }
 
-# Schlagzeilen-Regeln: (Regex, Wirkung auf NQ/ES/GC, Label). Wirkung auf Forex-Futures je Label unten.
+# Schlagzeilen-Regeln: (Regex, Wirkung auf NQ/ES/GC, Label). DAX reagiert wie ES (ausser bei
+# eigenen Regeln unten). Wirkung auf Forex-Futures je Label unten.
 NEWS_RULES = [
     (r"cease-?fire|truce|peace (deal|talks|agreement)|de-?escalat", {"NQ": 1, "ES": 1, "GC": -1}, "Entspannung"),
     (r"escalat|missile|airstrike|air strike|invasion|attack|war\b|troops|drone strike|military", {"NQ": -1, "ES": -1, "GC": 1}, "Geopolitik"),
@@ -121,6 +126,12 @@ NEWS_RULES = [
     (r"safe[- ]haven|gold (demand|buying)|central banks? (buy|buying) gold", {"NQ": 0, "ES": 0, "GC": 1}, "Sicherer Hafen"),
     (r"recession|layoffs|jobless claims (rise|jump)|weak (jobs|payrolls)", {"NQ": -1, "ES": -1, "GC": 1}, "Konjunktur schwach"),
     (r"shutdown|debt ceiling|downgrade", {"NQ": -1, "ES": -1, "GC": 1}, "US-Haushalt"),
+    (r"\b(dax|german stocks|frankfurt stocks|european stocks|stoxx)\b.*\b(rall\w*|gain\w*|rise\w*|record|jump\w*)",
+     {"DAX": 1}, "Europa-Aktien fest"),
+    (r"\b(dax|german stocks|frankfurt stocks|european stocks|stoxx)\b.*\b(fall\w*|drop\w*|slid\w*|slump\w*|los\w*|declin\w*)",
+     {"DAX": -1}, "Europa-Aktien schwach"),
+    (r"german (economy|industr\w*|recession|gdp)|ifo|zew|euro ?zone (recession|slowdown|contraction)",
+     {"DAX": -1}, "Konjunktur Europa"),
 ]
 _RISK_OFF = {"6J": 1, "6S": 1, "6A": -1, "6N": -1, "6C": -1, "DXY": 1}
 _RISK_ON = {k: -v for k, v in _RISK_OFF.items()}
@@ -136,8 +147,8 @@ FX_LABEL_EFFECT = {
     "US-Haushalt": {**_USD_DOWN, "6A": 0, "6N": 0, "6C": 0},
 }
 NEWS_FEEDS = [
-    "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5ENDX,GC%3DF,EURUSD%3DX,JPY%3DX&region=US&lang=en-US",
-    "https://news.google.com/rss/search?q=(stocks%20OR%20fed%20OR%20gold%20OR%20dollar%20OR%20geopolitics)%20when:1d&hl=en-US&gl=US&ceid=US:en",
+    "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5ENDX,%5EGDAXI,GC%3DF,EURUSD%3DX,JPY%3DX&region=US&lang=en-US",
+    "https://news.google.com/rss/search?q=(stocks%20OR%20fed%20OR%20ecb%20OR%20dax%20OR%20gold%20OR%20dollar%20OR%20geopolitics)%20when:1d&hl=en-US&gl=US&ceid=US:en",
 ]
 
 LABEL_COL = {"LONG": "#22c55e", "SHORT": "#ef4444", "NEUTRAL": "#eab308"}
@@ -269,6 +280,8 @@ def tag_headline(title: str) -> dict:
             continue  # doppelt bzw. "ceasefire after attack" -> Entspannung zaehlt
         for k, v in eff.items():
             effect[k] += v
+        if "ES" in eff and "DAX" not in eff:
+            effect["DAX"] += eff["ES"]
         for k, v in FX_LABEL_EFFECT.get(label, {}).items():
             effect[k] += v
         labels.append(label)
@@ -700,7 +713,7 @@ def compute_bias(data: dict, group: str = "Indizes & Gold", horizon: str = "Dail
 
 def compute_daily_bias(data: dict, fetch_ohlc=None, fetch_close=None, fetch_news=None,
                        now_utc: pd.Timestamp | None = None) -> dict:
-    """Rueckwaertskompatibel: Daily fuer NQ/ES/GC."""
+    """Rueckwaertskompatibel: Daily fuer NQ/ES/DAX/GC."""
     return compute_bias(data, "Indizes & Gold", "Daily", fetch_ohlc, fetch_close, fetch_news, now_utc)
 
 
@@ -831,7 +844,7 @@ def render_daily_bias(data: dict) -> None:
                       f'<span style="color:{LABEL_COL.get(A[k]["label"], "#64748b")}">{A[k]["label"]}</span>'
                       for k in A)
     berlin = res["now_utc"].tz_localize("UTC").tz_convert("Europe/Berlin")
-    size = "1.7rem" if len(A) <= 3 else "1.15rem"
+    size = "1.7rem" if len(A) <= 4 else "1.15rem"
     st.markdown(f'<div style="text-align:center;font-size:{size};font-weight:800;margin:6px 0 2px 0">{head}</div>'
                 f'<div style="text-align:center;color:{col["muted"]};font-size:.78rem;margin-bottom:10px">'
                 f'{horizon} · Stand {berlin:%d.%m.%Y %H:%M} Berlin · aktualisiert sich bei jedem Seitenaufruf '
@@ -917,7 +930,9 @@ def render_daily_bias(data: dict) -> None:
             st.markdown("\n".join(f"- {x}" for x in lines))
         st.caption("Makro und Schlagzeilen sind im Backtest nicht enthalten (keine Historie). "
                    "Kerze t wird mit dem Schlusskurs bewertet und gegen die Richtung der nächsten Kerze geprüft – "
-                   "keine Kosten, kein Stopp. Yahoo-Futures sind Endloskontrakte (Rollsprünge möglich).")
+                   "keine Kosten, kein Stopp. Yahoo-Futures sind Endloskontrakte (Rollsprünge möglich). "
+                   "DAX: Kurse aus dem DAX-Index (^GDAXI), da Yahoo keinen FDAX-Endloskontrakt führt – "
+                   "Kipp-Marken daher auf Index-Basis (Xetra-Handelszeit).")
 
     with st.expander("📐 Methodik Bias", expanded=False):
         wd, ww = HORIZONS["Daily"]["weights"], HORIZONS["Weekly"]["weights"]
@@ -928,11 +943,13 @@ Weekly: Makro {ww['makro']:.0%} · Struktur {ww['struktur']:.0%} · Tape {ww['ta
 Fehlt eine Komponente, werden die übrigen hochgewichtet.
 
 - **Makro**: Fazit-Score der Futures-Ansicht dieses Dashboards (Notenbanken, Risikostimmung,
-  Daten-Überraschungen, COT). Horizont 1–4 Wochen – im Weekly stärker gewichtet.
+  Daten-Überraschungen, COT). Horizont 1–4 Wochen – im Weekly stärker gewichtet. DAX: EZB statt Fed,
+  Eurozone-Daten, keine COT-Säule.
 - **Struktur**: Lage zur Vortages- bzw. Vorwochenrange (über Hoch = +1, unter Tief = −1), Abstand zum
   20-Tage- bzw. 10-Wochen-Schnitt und 5-Tage- bzw. 4-Wochen-Momentum, gemessen in ATR.
 - **Tape**: Veränderung seit Vortagesschluss (Daily) bzw. über 5 Handelstage (Weekly).
-  NQ/ES: steigender VIX und Renditen belasten. Gold: Renditen und Dollar belasten.
+  NQ/ES: steigender VIX und Renditen belasten. DAX: VIX belastet, S&P 500 und stärkerer Dollar
+  (schwächerer Euro) stützen. Gold: Renditen und Dollar belasten.
   Forex-Futures (notieren gegen USD): steigende US-Renditen belasten alle außer DXY;
   JPY/CHF profitieren von steigendem VIX, AUD/NZD von steigenden Aktien (AUD auch Gold), CAD vom Öl.
 - **Schlagzeilen**: RSS (Yahoo Finance, Google News) der letzten 24 h, Stichwort-Regeln

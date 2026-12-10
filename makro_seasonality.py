@@ -25,6 +25,19 @@ try:
 except Exception:  # Tests ohne Streamlit
     st = None
 
+# Index-Futures neben den 28 Paaren: Kurzname -> (Makro-Schluessel, MT5-Symbol, Yahoo-Symbol)
+INDEX_MARKETS = {
+    "NQ": ("Nasdaq 100", "US100", "^NDX"),
+    "ES": ("S&P 500", "US500", "^GSPC"),
+    "DAX": ("DAX", "GER40", "^GDAXI"),
+}
+
+
+def macro_key(choice: str) -> str:
+    """Auswahl im Paar-Feld -> Schluessel in data["results"]."""
+    return INDEX_MARKETS[choice][0] if choice in INDEX_MARKETS else choice
+
+
 HORIZONS = {"1 Woche": 7, "2 Wochen": 14, "4 Wochen": 28}
 LOOKBACKS = {"5 J": 5, "10 J": 10, "15 J": 15, "20 J": 20, "Max": None}
 MIN_SEASON_YEARS = 5
@@ -140,7 +153,20 @@ def synth_cross(base_usd: pd.DataFrame, quote_usd: pd.DataFrame) -> pd.DataFrame
 
 def load_pair_df(pair: str, sd: dict) -> tuple[pd.DataFrame | None, str]:
     """MT5-CSV (Pepperstone/Dukascopy laut Sidebar). Fehlt das Paar (z. B. GBPCHF),
-    wird es aus den beiden USD-Paaren berechnet; erst danach Yahoo als Fallback."""
+    wird es aus den beiden USD-Paaren berechnet; erst danach Yahoo als Fallback.
+    Indizes (NQ/ES/DAX): MT5-CSV (US100/US500/GER40), sonst Yahoo-Index."""
+    if pair in INDEX_MARKETS:
+        _key, mt5_sym, yahoo_sym = INDEX_MARKETS[pair]
+        df, used = _load_mt5(mt5_sym, sd)
+        if df is not None:
+            return df, f"{used} MT5 ({mt5_sym})"
+        try:
+            df = sd["load_seasonality_data"](yahoo_sym)
+            if df is not None and not df.empty:
+                return df, f"Yahoo Finance ({yahoo_sym})"
+        except Exception:
+            pass
+        return None, "–"
     df, used = _load_mt5(pair, sd)
     if df is not None:
         return df, f"{used} MT5"
@@ -177,7 +203,7 @@ def _prefetch_network(deps: dict) -> None:
     (haengende Abrufe / vertauschte Kurse) – das erledigt compute_all nacheinander."""
     import macro_dashboard as md
     markets = set()
-    for label in set(md.CURRENCY_COT_LABELS.values()) | {f["cot"] for f in md.FUTURES.values()}:
+    for label in set(md.CURRENCY_COT_LABELS.values()) | {f["cot"] for f in md.FUTURES.values() if f.get("cot")}:
         try:
             m = md.COT_EXACT_MARKETS.get(label) or (deps["cot_market_label"](label) if "cot_market_label" in deps else None)
         except Exception:
@@ -541,19 +567,25 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
         _overview_strip(data, PAIRS)
 
     # 2) Paar + Zeitraum
-    if st.session_state.get("ms_pair") not in PAIRS:
+    choices = list(PAIRS) + list(INDEX_MARKETS)
+    if st.session_state.get("ms_pair") not in choices:
         watch = ((data or {}).get("plan") or {}).get("watchlist") or []
         st.session_state["ms_pair"] = next((w["pair"] for w in watch if w.get("pair") in PAIRS), "GBPJPY")
     c_pair, c_hor, c_lb = st.columns([1.4, 1.3, 1.3])
-    pair = c_pair.selectbox("Paar", PAIRS, key="ms_pair")
+    pair = c_pair.selectbox("Paar / Index", choices, key="ms_pair",
+                            format_func=lambda c: f"{c} · {INDEX_MARKETS[c][0]}" if c in INDEX_MARKETS else c,
+                            help="28 Forex-Paare plus die Index-Futures NQ, ES und DAX")
     horizon_label = c_hor.radio("Saison-Zeitraum ab heute", list(HORIZONS), index=2, horizontal=True,
                                 key="ms_horizon", on_change=_reset_window,
                                 help="Standard-Zeitraum. Im Chart kannst du mit der Maus jeden anderen Zeitraum aufziehen.")
     lb_label = c_lb.radio("Saison-Historie", list(LOOKBACKS), index=2, horizontal=True, key="ms_lookback")
     days = HORIZONS[horizon_label]
 
-    r = data["results"][pair] if not loading else None
-    code = r.get("code", pair) if r else pair
+    r = data["results"].get(macro_key(pair)) if not loading else None
+    if not loading and r is None:
+        st.info(f"Für {pair} liegen noch keine Makro-Daten vor – bitte oben „🔄 Neu laden“ klicken.")
+        loading = True
+    code = r.get("code", macro_key(pair)) if r else macro_key(pair)
 
     # Saison berechnen (vor dem Banner, damit die Ampel beides kennt)
     df, source = cached_pair_df(pair, season_deps)
@@ -668,7 +700,8 @@ def render_makro_seasonality(deps: dict, season_deps: dict) -> None:
                 if st.button(f"🤖 KI-Analyse für {pair} laden", key=f"ms_ki_btn_{pair}"):
                     st.session_state[flag] = True
                 if st.session_state.get(flag):
-                    render_ki(pair, FUTURE_SYMBOLS.get(pair, f"{pair}=X"))
+                    render_ki(code if pair in INDEX_MARKETS else pair,
+                              FUTURE_SYMBOLS.get(code, f"{pair}=X"))
         with tabs[6]:
             _tab_method()
 
