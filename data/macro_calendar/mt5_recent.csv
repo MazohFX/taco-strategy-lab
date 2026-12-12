@@ -1,6 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-319688,276010020,cpi-mm,EUR,DE,CPI m/m,Medium,percent,2026-10-13 06:00,2026-09-01,,,,,
-319696,276010021,cpi-yy,EUR,DE,CPI y/y,Medium,percent,2026-10-13 06:00,2026-09-01,,,,,
 287287,840120001,existing-home-sales,USD,US,Tatsächliche Hausverkäufe,High,none,2026-10-13 14:00,2026-09-01,,4.02,3.98,,
 287298,840120002,existing-home-sales-mm,USD,US,Tatsächliche Hausverkäufe m/m,Medium,percent,2026-10-13 14:00,2026-09-01,,-2.4,-2.0,,
 272954,840150001,federal-budget-balance,USD,US,Staatshaushalt,Medium,currency,2026-10-13 18:00,2026-09-01,,386.1,-166.8,,
