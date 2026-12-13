@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-280292,840050001,fed-beige-book,USD,US,Fed Beige Book,Medium,none,2026-10-14 18:00,1970-01-01,,,,,
 302108,36010003,employment-change,AUD,AU,Beschäftigungsentwicklung,Medium,job,2026-10-15 00:30,2026-09-01,,14.0,39.5,,
 302109,36010004,full-employment-change,AUD,AU,Beschäftigungsentwicklung Vollzeit,Medium,job,2026-10-15 00:30,2026-09-01,,,-6.3,,
 302111,36010006,unemployment-rate,AUD,AU,Arbeitslosenrate,Medium,percent,2026-10-15 00:30,2026-09-01,,4.6,4.6,,
