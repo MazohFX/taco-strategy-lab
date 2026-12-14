@@ -1,5 +1,4 @@
 value_id,event_id,event_code,currency,country,event,importance,unit,time_utc,period,actual,forecast,previous,revised_previous,impact
-289149,392020006,industrial-production-mm,JPY,JP,Industrieproduktion m/m,Medium,percent,2026-10-15 04:30,2026-08-01,,,,,
 321567,826010025,industrial-production-mm,GBP,GB,Industrieproduktion m/m,Medium,percent,2026-10-15 06:00,2026-08-01,,-0.1,-0.2,,
 321569,826010027,manufacturing-production-mm,GBP,GB,Industrieproduktion m/m,Medium,percent,2026-10-15 06:00,2026-08-01,,-0.2,-0.5,,
 321571,826010029,trade-balance,GBP,GB,Handelsbilanz,Medium,currency,2026-10-15 06:00,2026-08-01,,-22.037,-23.007,,
